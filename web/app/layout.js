@@ -3,6 +3,7 @@ import Script from "next/script";
 import "./globals.css";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
+import { getHeaderSearchCountries } from "../lib/headerSearchIndex";
 import { SITE_NAME, SITE_URL, DEFAULT_DESCRIPTION, DEFAULT_OG_IMAGE } from "../lib/seo";
 
 const calistoga = Calistoga({ subsets: ["latin"], weight: "400", variable: "--font-calistoga" });
@@ -115,7 +116,7 @@ export default function RootLayout({ children }) {
             gtag('config', 'G-8S0DXNK24W');
           `}
         </Script>
-        <SiteHeader />
+        <SiteHeader searchCountries={getHeaderSearchCountries()} />
         <main className="flex-1">{children}</main>
         <SiteFooter />
       </body>
