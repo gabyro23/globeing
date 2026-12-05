@@ -21,6 +21,7 @@ import {
   flagForCountryName,
 } from "../../../lib/countryPageData";
 import { INDEXED_COUNTRY_ISO3 } from "../../../lib/countryIndex";
+import { metricColor } from "../../../lib/palette";
 
 export const revalidate = 86400; // country stats change a few times a year at most
 export const dynamicParams = false; // only the slugs from generateStaticParams exist — everything else 404s
@@ -123,81 +124,111 @@ export default async function CountryPage({ params }) {
       />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
 
-      <nav className="country-breadcrumb" aria-label="Breadcrumb">
-        <Link href="/">Home</Link> <span aria-hidden="true">›</span>{" "}
-        <Link href="/country">Countries</Link> <span aria-hidden="true">›</span>{" "}
-        <span aria-current="page">{country.name}</span>
-      </nav>
-
-      {/* Outline watermark spans the hero AND everything below it (the
-          whole .country-layout), not just the header — see
-          .country-intro-wrap / .country-outline-bg in globals.css. */}
-      <div className="country-intro-wrap">
+      {/* Breadcrumb trail stays in the JSON-LD above; visually the v2
+          design only shows a back link to the directory. */}
+      <section className="country-top">
         {outline && (
-          <div className="country-outline-sticky" aria-hidden="true">
-            <svg
-              className="country-outline-bg"
-              viewBox={outline.viewBox}
-              preserveAspectRatio="xMaxYMid meet"
-              focusable="false"
-            >
-              <path d={outline.pathD} />
-            </svg>
-          </div>
+          <svg
+            className="country-top__shape"
+            viewBox={outline.viewBox}
+            preserveAspectRatio="xMinYMin meet"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d={outline.pathD} />
+          </svg>
         )}
+        <div className="country-top__inner">
+          <Link href="/country" className="country-back">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M19 12 H5 M11 6 L5 12 L11 18"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            All countries
+          </Link>
 
-        <div className="country-intro-wrap__content">
-          <div className="country-layout">
-            <div className="app-hero country-hero">
+          <div className="country-hero">
+            <span className="eyebrow country-hero__eyebrow">Country</span>
+            <div className="country-hero__row">
               <div className="country-hero__flag" aria-hidden="true">
                 {country.flag}
               </div>
-              <div>
-                <h1 className="app-hero__title">{country.name}</h1>
+              <div className="country-hero__body">
+                <h1 className="country-hero__title">{country.name}</h1>
                 {profile?.officialName && (
                   <p className="country-hero__official">{profile.officialName}</p>
                 )}
-                <p className="app-hero__subtitle">
+                <p className="country-hero__subtitle">
                   Population, GDP, and key facts about {country.name} — updated for {year}.
                 </p>
                 <div className="country-hero__chips">
-                  <span className="country-hero__chip">
-                    Capital · {(country.capital || "—").toUpperCase()}
-                  </span>
-                  <span className="country-hero__chip">
-                    Continent · {(country.region || "—").toUpperCase()}
-                  </span>
-                  <span className="country-hero__chip">ISO · {country.iso3}</span>
+                  {[
+                    ["Capital", (country.capital || "—").toUpperCase()],
+                    ["Continent", (country.region || "—").toUpperCase()],
+                    ["ISO", country.iso3],
+                  ].map(([label, value]) => (
+                    <span className="country-hero__chip" key={label}>
+                      <span className="country-hero__chip-label">{label}</span>
+                      <span className="country-hero__chip-value">{value}</span>
+                    </span>
+                  ))}
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
 
+      <div className="country-intro-wrap">
+        <div className="country-intro-wrap__content">
+          <div className="country-layout">
             <CountryPageIndex items={tocItems} ariaLabel={`${country.name} page sections`} />
 
             <div className="country-layout__main">
-              <section className="country-section" aria-labelledby="quick-facts-heading">
+              <section className="country-section country-section--plain" aria-labelledby="quick-facts-heading">
                 <h2 id="quick-facts-heading" className="country-section__title">
                   {country.name} quick facts
                 </h2>
                 <dl className="country-quickfacts">
                   <div>
-                    <dt>Population</dt>
+                    <dt>
+                      <span className="metric-dot metric-dot--population" aria-hidden="true" />
+                      Population
+                    </dt>
                     <dd>{formatPopulation(country.population)}</dd>
                   </div>
                   <div>
-                    <dt>Area</dt>
+                    <dt>
+                      <span className="metric-dot metric-dot--surface" aria-hidden="true" />
+                      Area
+                    </dt>
                     <dd>{formatArea(country.area_km2)}</dd>
                   </div>
                   <div>
-                    <dt>Population density</dt>
+                    <dt>
+                      <span className="metric-dot metric-dot--population" aria-hidden="true" />
+                      Population density
+                    </dt>
                     <dd>{formatIndicatorValue(country.population_density, "people/km²")}</dd>
                   </div>
                   <div>
-                    <dt>GDP</dt>
+                    <dt>
+                      <span className="metric-dot metric-dot--gdp" aria-hidden="true" />
+                      GDP
+                    </dt>
                     <dd>{formatCompareValue(country.gdp_usd, "US$")}</dd>
                   </div>
                   <div>
-                    <dt>GDP per capita</dt>
+                    <dt>
+                      <span className="metric-dot metric-dot--gdp" aria-hidden="true" />
+                      GDP per capita
+                    </dt>
                     <dd>{formatIndicatorValue(country.gdp_per_capita_usd, "US$")}</dd>
                   </div>
                   <div>
@@ -324,7 +355,10 @@ export default async function CountryPage({ params }) {
                           <Link href={`/rankings?indicator=${r.key}`} className="country-rank-row">
                             <span className="country-rank-row__label">{r.label}</span>
                             <span className="country-rank-row__track" aria-hidden="true">
-                              <span className="country-rank-row__fill" style={{ width: `${pct}%` }} />
+                              <span
+                                className="country-rank-row__fill"
+                                style={{ width: `${pct}%`, background: metricColor(r.key).fill }}
+                              />
                             </span>
                             <span className="country-rank-row__value">#{r.position}</span>
                           </Link>

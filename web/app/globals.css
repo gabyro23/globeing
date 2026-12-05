@@ -1,83 +1,97 @@
 @import "tailwindcss";
 
 /* ============================================================
-   Design system ported from the original prototype (css/styles.css)
-   Style guide v1 · August 2026 · Redesign 2a
+   Design tokens — Guía de estilos v2 (Noviembre 2026, "Rediseño vibrante")
+   Replaces v1 (teal). Source of truth: "Guia de Estilos.dc.html" and the
+   design canvas "Globeing · Home rediseñada (Guía v2)".
+   Light only: v2 defines no dark theme, so the old prefers-color-scheme
+   block is gone and the site always renders on Floral White.
    ============================================================ */
 :root {
-  --bg: #fbf5ef;
+  /* --- Palette v2: base --- */
+  --ultramar: #261993;
+  --lima: #dafb5e;
+  --space-indigo: #20243a;
+  --floral: #fff9f2;
+  /* --- Palette v2: accents (data + illustration) --- */
+  --fucsia: #df2780; /* GDP. Only accent readable as text on light bg */
+  --aqua: #78dee4; /* Population. Map land */
+  --coral: #f58480; /* Surface. Second country */
+  --maya: #82c5ff; /* Illustration, scene backgrounds, map hover */
+  --tomate: #ff603b; /* Illustration, "ongoing". Never small text */
+  --dorado: #e9d20d; /* Illustration only */
+  /* --- Neutrals used by the v2 artboards --- */
+  --sand-line: #e8e0d6; /* section separators, neutral map */
+  --row-line: #f0e9e0; /* table rows */
+
+  /* --- Semantic tokens (names kept from v1 so components keep working) --- */
+  --bg: var(--floral);
   --surface: #ffffff;
-  --ink: #1e2a2c;
-  --muted: #6b7a7b;
-  --border: #e6ded6;
-  --border-strong: #ddd5cc;
-  --divider: #f0eae3;
-  --accent: #077187;
-  --accent-deep: #074f57;
-  --accent-disabled: #b9cbcf;
-  --sage: #74a57f;
-  --sage-light: #9ece9a;
-  --sage-bg: #e7f0ec;
-  --sage-bg-strong: #eef5f0;
-  --sand: #e4c5af;
-  /* "Solved"/"correct" bg+text pairing, shared by Crosswords' solved
-     cells and Guess the Country's correct keys. Its own tokens rather
-     than reusing --sage-light/--accent-deep directly: those two collapse
-     to the same color in dark mode (see below), which made solved
-     letters disappear into their own background. */
-  --crossword-solved-bg: #9ece9a;
-  --crossword-solved-border: #74a57f;
-  --crossword-solved-text: #074f57;
-  --accent-ink: #ffffff;
-  --highlight: #077187;
-  --highlight-ink: #ffffff;
-  --danger: #b91c1c;
-  /* War history timeline (components/CountryWarTimeline.jsx) — interstate
-     and intrastate reuse the site's own accent/sage so they don't feel
-     like a bolted-on palette; internationalized-intrastate and extrastate
-     are their own tokens since there's no existing color for either. */
-  --war-interstate: var(--accent);
-  --war-intrastate: var(--sage);
-  --war-intl-intrastate: #c1834f;
-  --war-extrastate: #8a6f9e;
-  /* Energy mix chart (components/CountryEnergyMix.jsx) — validated as a
-     3-slot categorical palette (see dataviz skill: lightness band, CVD
-     separation, contrast vs surface all pass for both modes). The
-     individual-source breakdown reuses these same three via opacity
-     steps rather than inventing six more hues. */
-  --energy-fossil: #a8632f;
-  --energy-nuclear: #1f6fa8;
-  --energy-renewable: #3f8a56;
-  --war-ongoing: #c4473a;
-  --war-era: #efe7dd;
-  --war-era-soft: #f6f0e9;
-  --war-row-hover: #f5eee6;
-  --war-event-line: #b9b0a5;
-  /* Logo wordmark colors — fixed brand pair per the "Logo Globeing" spec,
-     not tied to --ink/--accent so the logo can't drift when the general UI
-     accent hue changes (as it does in dark mode). */
-  --logo-globe: #1e2a2c;
-  --logo-ing: #077187;
-  /* Homepage "random fact" band — a fixed dark-teal brand treatment, same
-     idea as the logo colors above: it doesn't adapt to dark mode, it's
-     meant to read the same either way. */
-  --fact-band-bg: #074f57;
-  --fact-band-ink: #eaf3f0;
-  --fact-band-eyebrow: #9ece9a;
-  --fact-band-muted: rgba(234, 243, 240, 0.68);
-  --fact-band-border: rgba(158, 206, 154, 0.45);
-  --fact-band-border-hover: rgba(158, 206, 154, 0.14);
-  /* The Random Facts hero's "stacked deck" effect behind its card — two
-     darker teal layers peeking out from behind the white card. Fixed like
-     the rest of the fact-band group above, not derived from --accent, so
-     the stack reads the same regardless of theme. */
-  --fact-band-deck-1: #0a6270;
-  --fact-band-deck-2: #0e7c86;
-  --radius: 14px;
-  --radius-control: 9px;
-  --radius-chip: 20px;
-  --radius-badge: 2px;
-  --shadow: 0 1px 3px rgba(30, 42, 44, 0.08);
+  --ink: var(--space-indigo);
+  --muted: #4d5168; /* Space Indigo, softened; 7.5:1 on Floral */
+  --border: var(--sand-line);
+  --border-strong: #d6ccbf;
+  --divider: var(--row-line);
+  --accent: var(--ultramar);
+  --accent-deep: var(--space-indigo); /* primary hover per guide */
+  --accent-disabled: #b9b4dc;
+  /* v1 "sage" family → v2 equivalents */
+  --sage: var(--ultramar);
+  --sage-light: var(--aqua);
+  --sage-bg: #f1fbcc; /* light lima tint for hovers */
+  --sage-bg-strong: var(--lima); /* active / selected */
+  --sand: var(--coral);
+  --crossword-solved-bg: var(--lima);
+  --crossword-solved-border: var(--ultramar);
+  --crossword-solved-text: var(--ultramar);
+  --accent-ink: var(--floral);
+  --highlight: var(--lima);
+  --highlight-ink: var(--ultramar);
+  --danger: #c0213a;
+
+  /* Metrics: GDP = fucsia, population = aqua, surface = coral */
+  --metric-gdp: var(--fucsia);
+  --metric-population: var(--aqua);
+  --metric-surface: var(--coral);
+
+  /* War types (Decisiones de diseño v2) */
+  --war-interstate: var(--ultramar);
+  --war-intl-intrastate: var(--fucsia);
+  --war-intrastate: var(--aqua);
+  --war-extrastate: var(--coral);
+  --war-ongoing: var(--tomate);
+  --war-era: #f3ece3;
+  --war-era-soft: #f8f2ea;
+  --war-row-hover: var(--floral);
+  --war-event-line: #c9bfb2;
+  /* Energy: fossil = tomate, nuclear = Maya, renewable = lima */
+  --energy-fossil: var(--tomate);
+  --energy-nuclear: var(--maya);
+  --energy-renewable: var(--lima);
+
+  /* Logo: "globe" fixed, "ing" any other palette color. Header and footer
+     sit on ultramar, so globe = Floral and ing = lima by default. */
+  --logo-globe: var(--floral);
+  --logo-ing: var(--lima);
+
+  /* Ultramar brand bands (random fact, CTAs, footer) */
+  --fact-band-bg: var(--ultramar);
+  --fact-band-ink: var(--floral);
+  --fact-band-eyebrow: var(--lima);
+  --fact-band-muted: rgba(255, 249, 242, 0.86);
+  --fact-band-border: rgba(120, 222, 228, 0.6);
+  --fact-band-border-hover: rgba(218, 251, 94, 0.16);
+  --fact-band-deck-1: #3a2cb0;
+  --fact-band-deck-2: #5246c4;
+
+  /* Shape: flat, pill controls, 24px cards */
+  --radius: 24px;
+  --radius-card-sm: 16px;
+  --radius-scene: 28px;
+  --radius-control: 999px;
+  --radius-chip: 999px;
+  --radius-badge: 6px;
+  --shadow: none;
   --space-1: 8px;
   --space-2: 16px;
   --space-3: 24px;
@@ -85,58 +99,19 @@
   --space-5: 40px;
   --space-6: 56px;
 
+  --font-sans: var(--font-archivo), "Archivo", Helvetica, Arial, sans-serif;
+  --font-hand: var(--font-caveat), "Caveat", cursive;
+  --font-logo: var(--font-calistoga), "Calistoga", Georgia, serif;
+
   --background: var(--bg);
   --foreground: var(--ink);
-  font-family: Helvetica, Arial, sans-serif;
+  font-family: var(--font-sans);
+  color-scheme: light;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #16282b;
-    --surface: #1e363b;
-    --ink: #eaf4f3;
-    --muted: #9fc2c0;
-    --border: #325e6a;
-    --border-strong: #3c6e74;
-    --divider: #2a4a45;
-    --accent: #3fb6c2;
-    --accent-deep: #74a57f;
-    --accent-disabled: #3c545a;
-    --sage: #9ece9a;
-    --sage-light: #74a57f;
-    --sage-bg: #24413c;
-    --sage-bg-strong: #2c4c46;
-    --sand: #c79c82;
-    --crossword-solved-bg: #2f5240;
-    --crossword-solved-border: #9ece9a;
-    --crossword-solved-text: #eaf4f3;
-    --accent-ink: #0c1f22;
-    --highlight: #3fb6c2;
-    --highlight-ink: #0c1f22;
-    --war-intl-intrastate: #d9a06a;
-    --war-extrastate: #b39fc4;
-    --energy-fossil: #c47f44;
-    --energy-nuclear: #4a93c9;
-    --energy-renewable: #4aa066;
-    --war-ongoing: #e0685b;
-    --war-era: #2a3638;
-    --war-era-soft: #232e30;
-    --war-row-hover: #243033;
-    --war-event-line: #5c696b;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
-    --background: var(--bg);
-    --foreground: var(--ink);
-    /* "Sobre teal profundo" pairing from the logo spec — the page bg in
-       dark mode is a deep teal, so the wordmark switches to this fixed
-       cream + sage-light pair instead of following --ink/--accent. */
-    --logo-globe: #fbf5ef;
-    --logo-ing: #9ece9a;
-  }
 }
 
 * {
@@ -167,36 +142,38 @@ main {
   margin: 0 auto;
 }
 
-/* --- Header --- */
+/* --- Header (Guía v2: ultramar bar, Calistoga wordmark, Floral links,
+   active section in lima 700) --- */
 .site-header {
   position: relative;
   z-index: 40;
+  background: var(--ultramar);
+  padding: 18px 5%;
+}
+
+.site-header__inner {
   display: flex;
   align-items: center;
-  gap: 32px;
-  padding: 22px clamp(16px, 4vw, 40px) 0;
+  gap: 28px;
+  max-width: 1240px;
+  margin: 0 auto;
 }
 
 .site-header__brand {
   display: flex;
   align-items: center;
-  gap: 9px;
   text-decoration: none;
 }
 
-/* Logo mark: conic-gradient globe, fixed brand colors (does not adapt to
-   dark mode — see the "Logo Globeing" spec in the project). */
+/* v2 logo = wordmark only, no globe icon. Kept the class so nothing breaks
+   if it is still rendered somewhere, but it takes no space. */
 .logo-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  background: conic-gradient(from 200deg, #074f57, #74a57f, #077187, #074f57);
+  display: none;
 }
 
 .logo-wordmark {
-  font-family: var(--font-calistoga), Georgia, serif;
-  font-size: 26px;
+  font-family: var(--font-logo);
+  font-size: 32px;
   line-height: 1;
   letter-spacing: -0.02em;
 }
@@ -209,14 +186,14 @@ main {
   color: var(--logo-ing);
 }
 
-/* Three dropdown groups (Explore / Compare / Play — lib/siteNav.js).
+/* Three dropdown groups (Explore / Compare / Games — lib/siteNav.js).
    Pure CSS hover/focus: every link is in the HTML for crawlers, and the
    panel sits right under the trigger (padding, no gap) so the hover area
    stays continuous. */
 .site-header__nav {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 26px;
   margin-left: auto;
 }
 
@@ -229,32 +206,31 @@ main {
   align-items: center;
   gap: 6px;
   margin: 0;
-  padding: 6px 0;
+  padding: 8px 0;
   background: none;
   border: none;
   font: inherit;
   font-size: 15px;
-  font-weight: 600;
-  color: var(--ink);
+  font-weight: 500;
+  color: var(--floral);
   cursor: pointer;
   transition: color 0.15s;
 }
 
 .site-header__chevron {
-  color: var(--muted);
-  transition: transform 0.15s, color 0.15s;
+  color: currentColor;
+  opacity: 0.8;
+  transition: transform 0.15s;
 }
 
 .site-header__group:hover .site-header__trigger,
-.site-header__group:focus-within .site-header__trigger,
-.site-header__trigger.is-active {
-  color: var(--accent);
+.site-header__group:focus-within .site-header__trigger {
+  color: var(--lima);
 }
 
-.site-header__group:hover .site-header__chevron,
-.site-header__group:focus-within .site-header__chevron,
-.site-header__trigger.is-active .site-header__chevron {
-  color: var(--accent);
+.site-header__trigger.is-active {
+  color: var(--lima);
+  font-weight: 700;
 }
 
 .site-header__group:hover .site-header__chevron,
@@ -267,7 +243,7 @@ main {
   top: 100%;
   left: 50%;
   transform: translateX(-50%);
-  padding-top: 10px;
+  padding-top: 12px;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -288,9 +264,8 @@ main {
   gap: 2px;
   width: 330px;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: 0 16px 32px -14px rgba(30, 42, 44, 0.28);
+  border: 2px solid var(--space-indigo);
+  border-radius: 20px;
   padding: 8px;
 }
 
@@ -298,17 +273,20 @@ main {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 9px 10px;
-  border-radius: var(--radius-control);
+  padding: 10px 12px;
+  border-radius: 14px;
   color: var(--ink);
   text-decoration: none;
   transition: background 0.15s, color 0.15s;
 }
 
 .site-header__menu-link:hover,
-.site-header__menu-link:focus-visible,
+.site-header__menu-link:focus-visible {
+  background: var(--floral);
+}
+
 .site-header__menu-link.is-active {
-  background: var(--sage-bg);
+  background: var(--lima);
 }
 
 .site-header__menu-text {
@@ -319,13 +297,13 @@ main {
 }
 
 .site-header__menu-label {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
 }
 
 .site-header__menu-link:hover .site-header__menu-label,
 .site-header__menu-link.is-active .site-header__menu-label {
-  color: var(--accent-deep);
+  color: var(--ultramar);
 }
 
 .site-header__menu-desc {
@@ -334,7 +312,7 @@ main {
   color: var(--muted);
 }
 
-/* Country search */
+/* Country search: pill, Floral field, line-icon magnifier */
 .site-header__search {
   position: relative;
   display: flex;
@@ -343,21 +321,21 @@ main {
 
 .site-header__search-icon {
   position: absolute;
-  left: 12px;
-  color: var(--muted);
-  font-size: 16px;
+  left: 14px;
+  display: flex;
+  color: var(--space-indigo);
   pointer-events: none;
 }
 
 .site-header__search input {
   width: 220px;
-  padding: 9px 12px 9px 34px;
+  padding: 10px 16px 10px 38px;
   font: inherit;
   font-size: 14px;
   color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-chip);
+  background: var(--floral);
+  border: 2px solid var(--floral);
+  border-radius: 999px;
   outline: none;
   transition: border-color 0.15s, width 0.2s;
 }
@@ -367,13 +345,13 @@ main {
 }
 
 .site-header__search input:focus {
-  border-color: var(--accent);
+  border-color: var(--lima);
   width: 260px;
 }
 
 .site-header__search-results {
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + 10px);
   right: 0;
   width: 100%;
   min-width: 260px;
@@ -381,9 +359,8 @@ main {
   padding: 6px;
   list-style: none;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: 0 16px 32px -14px rgba(30, 42, 44, 0.28);
+  border: 2px solid var(--space-indigo);
+  border-radius: 20px;
   z-index: 50;
 }
 
@@ -391,8 +368,8 @@ main {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 10px;
-  border-radius: var(--radius-control);
+  padding: 9px 12px;
+  border-radius: 12px;
   color: var(--ink);
   text-decoration: none;
   font-size: 14px;
@@ -400,8 +377,8 @@ main {
 }
 
 .site-header__search-result.is-active {
-  background: var(--sage-bg);
-  color: var(--accent-deep);
+  background: var(--lima);
+  color: var(--ultramar);
 }
 
 .site-header__search-empty {
@@ -414,15 +391,15 @@ main {
 .site-header__burger {
   display: none;
   margin-left: auto;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   align-items: center;
   justify-content: center;
   font-size: 20px;
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
+  color: var(--floral);
+  background: transparent;
+  border: 1.5px solid var(--aqua);
+  border-radius: 999px;
   cursor: pointer;
 }
 
@@ -448,16 +425,23 @@ main {
     display: flex;
     flex-direction: column;
     gap: 20px;
-    margin-top: 12px;
-    padding: 20px clamp(16px, 4vw, 40px) 24px;
-    background: var(--bg);
-    border-bottom: 1px solid var(--border);
-    box-shadow: 0 24px 32px -24px rgba(30, 42, 44, 0.35);
+    padding: 20px 5% 24px;
+    background: var(--floral);
+    border-bottom: 2px solid var(--space-indigo);
+  }
+
+  .site-header__mobile .site-header__search input {
+    background: var(--surface);
+    border-color: var(--space-indigo);
   }
 
   .site-header__mobile .site-header__search input,
   .site-header__mobile .site-header__search input:focus {
     width: 100%;
+  }
+
+  .site-header__mobile .site-header__search input:focus {
+    border-color: var(--ultramar);
   }
 
   .site-header__mobile .site-header__search {
@@ -471,12 +455,12 @@ main {
   }
 
   .site-header__mobile-title {
-    padding: 0 10px 4px;
-    font-size: 12px;
+    padding: 0 12px 4px;
+    font-size: 13px;
     font-weight: 700;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--muted);
+    color: var(--fucsia);
   }
 }
 
@@ -484,18 +468,18 @@ main {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
   flex-shrink: 0;
 }
 
 .playmenu-icon--crossword {
-  background: var(--sage-bg);
+  background: var(--aqua);
 }
 
 .playmenu-icon--guess {
-  background: var(--sand);
+  background: var(--coral);
 }
 
 /* --- Hero --- */
@@ -599,7 +583,7 @@ main {
   background: var(--surface);
   border: 1.5px solid var(--border);
   border-radius: 10px;
-  box-shadow: 0 1px 2px rgba(30, 42, 44, 0.04);
+  box-shadow: 0 1px 2px rgba(32, 36, 58, 0.04);
   transition: border-color 0.15s;
 }
 
@@ -823,7 +807,7 @@ path.country {
   stroke-width: 0.6;
   cursor: pointer;
   outline: none;
-  filter: drop-shadow(0 1px 1.5px rgba(34, 66, 72, 0.2));
+  filter: drop-shadow(0 1px 1.5px rgba(32, 36, 58, 0.2));
   transition: fill 0.15s, opacity 0.15s, filter 0.2s;
 }
 
@@ -840,7 +824,7 @@ path.country.is-selected {
   fill: var(--accent);
   stroke: var(--accent-deep);
   stroke-width: 1.4;
-  filter: drop-shadow(0 3px 6px rgba(34, 66, 72, 0.35));
+  filter: drop-shadow(0 3px 6px rgba(32, 36, 58, 0.35));
 }
 
 .map-view.has-selection path.country:not(.is-selected) {
@@ -880,7 +864,7 @@ path.country.is-dimmed {
   align-items: center;
   justify-content: center;
   pointer-events: none;
-  background: rgba(30, 42, 44, 0.45);
+  background: rgba(32, 36, 58, 0.45);
   color: #fff;
   font-size: 0.9rem;
   font-weight: 600;
@@ -1639,509 +1623,7 @@ path.country.is-dimmed {
   }
 }
 
-/* --- Landing page (ported from Home.html) --- */
-.landing-page {
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: 0 clamp(16px, 4vw, 40px);
-}
-
-.landing-hero {
-  display: grid;
-  grid-template-columns: minmax(260px, 380px) 1fr;
-  gap: 40px;
-  align-items: center;
-  padding: 48px 0 16px;
-}
-
-.landing-hero__content {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 22px;
-}
-
-.landing-hero__title {
-  margin: 0;
-  font-size: clamp(28px, 2.6vw, 36px);
-  line-height: 1.22;
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  color: var(--ink);
-}
-
-.landing-hero__cta {
-  display: inline-block;
-  text-decoration: none;
-}
-
-.landing-hero__note {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.landing-hero__note-icon {
-  width: 17px;
-  height: 42px;
-  flex-shrink: 0;
-}
-
-.landing-hero__note span {
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.landing-map-zone {
-  position: relative;
-  margin: 0;
-  min-width: 0;
-}
-
-.landing-map__svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.landing-map__country {
-  fill: var(--sage-light);
-  stroke: var(--bg);
-  stroke-width: 0.8;
-}
-
-.landing-map__country.is-highlighted {
-  fill: var(--accent);
-}
-
-.landing-map__error {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  color: var(--danger);
-  font-size: 0.85rem;
-  margin: 0;
-}
-
-.landing-pin {
-  position: absolute;
-  transform: translate(-50%, -100%);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 24px;
-  padding: 10px 20px 10px 14px;
-  box-shadow: 0 8px 20px rgba(30, 42, 44, 0.1);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-}
-
-.landing-pin:hover {
-  transform: translate(-50%, -100%) translateY(-4px);
-  box-shadow: 0 14px 28px rgba(30, 42, 44, 0.16);
-  border-color: var(--sage-light);
-}
-
-.landing-pin__flag {
-  font-size: 26px;
-  line-height: 1;
-}
-
-.landing-pin__label {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--muted);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.landing-pin__value {
-  margin-top: 2px;
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  color: var(--ink);
-}
-
-.landing-pin__country {
-  margin-top: 2px;
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.landing-dot {
-  position: absolute;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--accent);
-  transform: translate(-50%, -50%);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent);
-}
-
-@media (max-width: 1100px) {
-  .landing-pin {
-    padding: 8px 14px 8px 10px;
-  }
-
-  .landing-pin__value {
-    font-size: 14px;
-  }
-
-  .landing-pin__flag {
-    font-size: 20px;
-  }
-}
-
-@media (max-width: 860px) {
-  .landing-hero {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* --- Homepage: random fact of the day band --- */
-.home-fact {
-  margin: 40px 0 0;
-  padding: 34px clamp(16px, 4vw, 40px);
-  background: var(--fact-band-bg);
-  border-radius: var(--radius);
-}
-
-.home-fact__inner {
-  max-width: 1360px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 32px;
-}
-
-.home-fact__badge {
-  width: 40px;
-  height: 80px;
-  flex-shrink: 0;
-  animation: home-fact-floaty 4s ease-in-out infinite;
-}
-
-@keyframes home-fact-floaty {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-5px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home-fact__badge {
-    animation: none;
-  }
-}
-
-.home-fact__body {
-  flex: 1;
-  min-width: 0;
-}
-
-.home-fact__top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 10px;
-}
-
-.home-fact__eyebrow {
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--fact-band-eyebrow);
-}
-
-.home-fact__share {
-  border-color: var(--fact-band-border);
-  background: transparent;
-  color: var(--fact-band-eyebrow);
-}
-
-.home-fact__share:hover {
-  background: var(--fact-band-border-hover);
-}
-
-.home-fact__text {
-  margin: 0;
-  font-size: 19px;
-  line-height: 1.5;
-  font-weight: 600;
-  letter-spacing: -0.005em;
-  color: var(--fact-band-ink);
-}
-
-.home-fact__country {
-  color: var(--fact-band-muted);
-  font-weight: 600;
-}
-
-.home-fact__footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 14px;
-}
-
-.home-fact__source {
-  font-size: 13px;
-  color: var(--fact-band-muted);
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
-}
-
-.home-fact__source:hover {
-  color: var(--fact-band-ink);
-  border-color: var(--fact-band-muted);
-}
-
-.home-fact__archive-link {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--fact-band-eyebrow);
-  text-decoration: none;
-}
-
-.home-fact__archive-link:hover {
-  text-decoration: underline;
-}
-
-.home-fact__cta {
-  flex-shrink: 0;
-  background: transparent;
-  color: var(--fact-band-eyebrow);
-  border: 1px solid var(--fact-band-border);
-  border-radius: var(--radius-control);
-  padding: 11px 18px;
-  font-size: 14px;
-  font-weight: 700;
-  font-family: inherit;
-  cursor: pointer;
-  transition: background-color 0.15s;
-}
-
-.home-fact__cta:hover {
-  background: var(--fact-band-border-hover);
-}
-
-@media (max-width: 700px) {
-  .home-fact__inner {
-    flex-wrap: wrap;
-  }
-
-  .home-fact__badge {
-    width: 30px;
-    height: 60px;
-  }
-
-  .home-fact__cta {
-    width: 100%;
-    text-align: center;
-  }
-}
-
-/* --- Homepage: feature cards --- */
-.home-features {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-  padding: 56px 0;
-}
-
-.home-feature-card {
-  flex: 1 1 220px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 12px 26px 28px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.home-feature-card__icon {
-  width: 64px;
-  height: 128px;
-  margin: -24px 0 -12px;
-  align-self: flex-start;
-}
-
-.home-feature-card__title {
-  margin: 0;
-  font-size: 21px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-
-.home-feature-card__text {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--muted);
-}
-
-/* --- Homepage: available metrics + example --- */
-.home-explore {
-  display: grid;
-  grid-template-columns: 0.7fr 1.3fr;
-  gap: 40px;
-  align-items: start;
-  border-top: 1px solid var(--divider);
-  padding: 48px 0 64px;
-}
-
-.home-metrics__eyebrow,
-.home-example__eyebrow {
-  display: block;
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  margin: 0 0 18px;
-}
-
-.home-metrics__eyebrow {
-  color: var(--accent);
-}
-
-.home-example__eyebrow {
-  color: var(--muted);
-}
-
-.home-metrics__pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.home-metrics__pill {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-chip);
-  padding: 10px 18px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.home-metrics__pill.is-active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
-  font-weight: 700;
-  box-shadow: 0 6px 14px rgba(7, 113, 135, 0.24);
-}
-
-.home-example {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.home-example__callout {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 24px 26px;
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.home-example__callout p {
-  margin: 0;
-  font-size: 16px;
-  line-height: 1.5;
-  color: var(--ink);
-}
-
-.home-example__dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--sage-light);
-  margin-top: 7px;
-  flex-shrink: 0;
-}
-
-.home-example__chart {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 24px 26px;
-}
-
-.home-example__chart-title {
-  display: block;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--muted);
-  margin-bottom: 20px;
-}
-
-.home-example__bars {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.home-example__bar-row {
-  display: grid;
-  grid-template-columns: minmax(0, 150px) minmax(60px, 1fr) 92px;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.home-example__bar-label {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.home-example__bar-track {
-  height: 18px;
-  border-radius: 999px;
-  background: var(--divider);
-  overflow: hidden;
-  min-width: 0;
-}
-
-.home-example__bar-fill {
-  height: 100%;
-  border-radius: 999px;
-  background: var(--accent);
-}
-
-.home-example__bar-value {
-  font-size: 13px;
-  color: var(--muted);
-  text-align: right;
-  white-space: nowrap;
-}
-
-@media (max-width: 860px) {
-  .home-explore {
-    grid-template-columns: 1fr;
-  }
-}
+/* Home page styles moved to app/v2.css (Guía v2). */
 
 /* --- Rankings page --- */
 .rankings-page {
@@ -2483,7 +1965,7 @@ path.country.is-dimmed {
   position: relative;
   background: var(--surface);
   border-radius: var(--radius);
-  box-shadow: 0 10px 30px rgba(7, 79, 87, 0.22);
+  box-shadow: 0 10px 30px rgba(32, 36, 58, 0.22);
   padding: 24px clamp(20px, 4vw, 30px) 22px;
 }
 
@@ -2510,7 +1992,7 @@ path.country.is-dimmed {
 .random-fact-hero__position {
   font-size: 12px;
   color: var(--muted);
-  font-family: monospace;
+  font-family: inherit;
 }
 
 .random-fact-hero__body {
@@ -2955,13 +2437,13 @@ path.country.is-dimmed {
    :root.
    ============================================================ */
 .crossword-game {
-  --crossword-sand-border: #c08f70;
-  --crossword-sand-text: #6b3d22;
-  --crossword-sel-border: #b9d6c6;
-  /* Default cell border — was a hardcoded #DCE7E3 not tied to any token
+  --crossword-sand-border: var(--coral);
+  --crossword-sand-text: var(--space-indigo);
+  --crossword-sel-border: #e8e0d6;
+  /* Default cell border — was a hardcoded #f0e9e0 not tied to any token
      (and not tinted in dark mode); scoped here alongside the other
      crossword-only tints instead of hardcoding it in the component. */
-  --crossword-cell-border: #dce7e3;
+  --crossword-cell-border: #f0e9e0;
   /* --crossword-solved-bg/border/text are defined on :root (see top of
      this file) — shared with Guess the Country's "correct key" state. */
   /* 28px top matches .app-hero's margin-top, so this page's title sits at
@@ -3024,7 +2506,7 @@ path.country.is-dimmed {
   border: 2px solid var(--border);
   border-radius: var(--radius);
   padding: 10px 16px;
-  box-shadow: 0 3px 0 rgba(7, 79, 87, 0.08);
+  box-shadow: 0 3px 0 rgba(32, 36, 58, 0.08);
 }
 
 .crossword-stat__label {
@@ -3070,7 +2552,7 @@ path.country.is-dimmed {
   border: 2px solid var(--border);
   background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 3px 0 rgba(7, 79, 87, 0.1);
+  box-shadow: 0 3px 0 rgba(32, 36, 58, 0.1);
   white-space: nowrap;
   flex: 0 0 auto;
 }
@@ -3122,7 +2604,7 @@ path.country.is-dimmed {
   background: var(--surface);
   border: 2px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: 0 4px 0 rgba(7, 79, 87, 0.06);
+  box-shadow: 0 4px 0 rgba(32, 36, 58, 0.06);
 }
 
 .crossword-board-panel {
@@ -3247,7 +2729,7 @@ path.country.is-dimmed {
   text-align: center;
   font-weight: 800;
   text-transform: uppercase;
-  border: 2px solid #dce7e3;
+  border: 2px solid #f0e9e0;
   outline: none;
   cursor: pointer;
   padding: 0;
@@ -3271,7 +2753,7 @@ path.country.is-dimmed {
 }
 
 .crossword-cellwrap.is-solved .crossword-cellnum {
-  color: rgba(7, 64, 63, 0.55);
+  color: rgba(32, 36, 58, 0.55);
 }
 
 .crossword-hint-line {
@@ -3295,7 +2777,7 @@ path.country.is-dimmed {
   letter-spacing: -0.01em;
   padding: 11px 20px;
   border-radius: var(--radius);
-  box-shadow: 0 4px 0 rgba(7, 79, 87, 0.25);
+  box-shadow: 0 4px 0 rgba(32, 36, 58, 0.25);
   animation: crossword-toast-in 0.28s cubic-bezier(0.2, 1.4, 0.4, 1);
   white-space: nowrap;
   z-index: 5;
@@ -3432,118 +2914,130 @@ path.country.is-dimmed {
 
 /* ============================================================
    Site footer — rendered once in app/layout.js, shows on every page.
+   Guía v2: ultramar band, wordmark + "Go to Home Page »" in lima, lima
+   column titles, aqua rules, centred legal row.
    ============================================================ */
 .site-footer {
-  margin-top: 56px;
-  background: var(--bg);
+  margin-top: 96px;
+  background: var(--ultramar);
+  color: var(--floral);
+  padding: 64px 5% 32px;
 }
 
 .site-footer__inner {
-  max-width: 1180px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 0 clamp(16px, 4vw, 40px);
 }
 
-/* NYT-style double rule on top, then wordmark + "Go to Home Page". */
+.site-footer .logo-wordmark {
+  font-size: 40px;
+}
+
 .site-footer__masthead {
   display: flex;
-  align-items: flex-end;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 22px 0 28px;
-  border-top: 3px double var(--border-strong);
+  gap: 20px;
 }
 
 .site-footer__home {
-  font-size: 14px;
-  color: var(--accent);
-  text-decoration: none;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--lima);
+  text-decoration: underline;
 }
 
 .site-footer__home:hover {
-  color: var(--accent-deep);
+  color: var(--floral);
 }
 
 .site-footer__grid {
   display: grid;
   grid-template-columns: 3fr 1fr;
-  gap: 32px;
-  padding-bottom: 32px;
+  gap: 40px;
 }
 
 .site-footer__sections {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 32px;
+  gap: 40px;
 }
 
 .site-footer__col,
 .site-footer__about {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .site-footer__about {
-  padding-left: 32px;
-  border-left: 1px solid var(--border);
+  gap: 16px;
+  padding-left: 28px;
+  border-left: 1.5px solid var(--aqua);
 }
 
 .site-footer__col-title {
-  margin-bottom: 4px;
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--ink);
+  color: var(--lima);
 }
 
 .site-footer__col a {
-  font-size: 17px;
-  color: var(--ink);
+  font-size: 16px;
+  color: var(--floral);
   text-decoration: none;
   transition: color 0.15s;
 }
 
 .site-footer__col a:hover,
 .site-footer__about-link:hover {
-  color: var(--accent);
+  color: var(--lima);
 }
 
 .site-footer__about-link {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 800;
-  color: var(--ink);
+  color: var(--floral);
   text-decoration: none;
   transition: color 0.15s;
 }
 
+.site-footer__about-link svg {
+  flex: none;
+}
+
 .site-footer__tagline {
-  margin: 8px 0 0;
+  margin: 6px 0 0;
   max-width: 220px;
   font-size: 14px;
   line-height: 1.5;
-  color: var(--muted);
+  color: var(--floral);
 }
 
 .site-footer__legal {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px 28px;
-  padding: 20px 0 32px;
-  border-top: 1px solid var(--border);
+  gap: 12px 28px;
+  padding-top: 24px;
+  border-top: 1.5px solid var(--aqua);
   font-size: 13px;
-  color: var(--muted);
+  color: var(--floral);
 }
 
 .site-footer__legal a,
 .site-footer__cookie {
   font-size: 13px;
-  color: var(--muted);
+  color: var(--floral);
   text-decoration: none;
   transition: color 0.15s;
 }
@@ -3560,7 +3054,7 @@ path.country.is-dimmed {
 
 .site-footer__legal a:hover,
 .site-footer__cookie:hover {
-  color: var(--accent);
+  color: var(--lima);
 }
 
 @media (max-width: 860px) {
@@ -3575,7 +3069,7 @@ path.country.is-dimmed {
   .site-footer__about {
     padding: 24px 0 0;
     border-left: none;
-    border-top: 1px solid var(--border);
+    border-top: 1.5px solid var(--aqua);
   }
 
   .site-footer__legal {
@@ -3930,7 +3424,8 @@ path.country.is-dimmed {
   border-radius: var(--radius-control);
   padding: 11px 13px;
   font-size: 12.5px;
-  font-family: ui-monospace, "SF Mono", monospace;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -4013,7 +3508,7 @@ path.country.is-dimmed {
   border: 2px solid var(--border);
   border-radius: var(--radius);
   padding: 10px 16px;
-  box-shadow: 0 3px 0 rgba(7, 79, 87, 0.08);
+  box-shadow: 0 3px 0 rgba(32, 36, 58, 0.08);
 }
 
 .guess-country-stat__label {
@@ -4039,7 +3534,7 @@ path.country.is-dimmed {
   background: var(--surface);
   border: 2px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: 0 4px 0 rgba(7, 79, 87, 0.06);
+  box-shadow: 0 4px 0 rgba(32, 36, 58, 0.06);
   padding: 26px clamp(18px, 4vw, 34px) 30px;
 }
 
@@ -4320,7 +3815,7 @@ path.country.is-dimmed {
   letter-spacing: -0.01em;
   padding: 11px 20px;
   border-radius: var(--radius);
-  box-shadow: 0 4px 0 rgba(7, 79, 87, 0.25);
+  box-shadow: 0 4px 0 rgba(32, 36, 58, 0.25);
   animation: crossword-toast-in 0.28s cubic-bezier(0.2, 1.4, 0.4, 1);
   white-space: nowrap;
   z-index: 5;
@@ -4894,7 +4389,8 @@ path.country.is-dimmed {
   margin-top: 18px;
 }
 .country-hero__chip {
-  font-family: ui-monospace, "SF Mono", monospace;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -4984,7 +4480,8 @@ path.country.is-dimmed {
   gap: 8px;
 }
 .country-index__eyebrow {
-  font-family: ui-monospace, "SF Mono", monospace;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -5058,7 +4555,8 @@ path.country.is-dimmed {
   box-shadow: var(--shadow);
 }
 .country-section__title {
-  font-family: ui-monospace, "SF Mono", monospace;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -5160,7 +4658,8 @@ path.country.is-dimmed {
 }
 .country-rank-row__value {
   text-align: right;
-  font-family: ui-monospace, "SF Mono", monospace;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   font-size: 16px;
   font-weight: 700;
   color: var(--accent-deep);
@@ -5175,7 +4674,8 @@ path.country.is-dimmed {
   position: relative;
   display: flex;
   justify-content: space-between;
-  font-family: ui-monospace, "SF Mono", monospace;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   font-weight: 500;
   color: var(--muted);
@@ -5210,7 +4710,8 @@ path.country.is-dimmed {
   flex-wrap: wrap;
 }
 .country-war-timeline__vs {
-  font-family: ui-monospace, "SF Mono", monospace;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -5246,7 +4747,8 @@ path.country.is-dimmed {
 }
 .country-war-timeline__meta {
   margin-left: auto;
-  font-family: ui-monospace, "SF Mono", monospace;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   font-weight: 500;
   color: var(--muted);
@@ -5355,7 +4857,8 @@ path.country.is-dimmed {
   color: var(--ink);
 }
 .country-energy-mix__breakdown-value {
-  font-family: ui-monospace, "SF Mono", monospace;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
   color: var(--muted);
   white-space: nowrap;
@@ -5878,7 +5381,7 @@ path.country.is-dimmed {
   z-index: 8;
   background: color-mix(in srgb, var(--surface) 96%, transparent);
   border-top: 1px solid var(--border);
-  box-shadow: 0 -6px 24px rgba(30, 42, 44, 0.07);
+  box-shadow: 0 -6px 24px rgba(32, 36, 58, 0.07);
 }
 
 .compare-sticky-bar__inner {
@@ -6071,7 +5574,7 @@ path.country.is-dimmed {
   width: 520px;
   height: 520px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, rgba(158, 206, 154, 0.45), rgba(7, 113, 135, 0) 65%);
+  background: radial-gradient(circle at 35% 35%, rgba(218, 251, 94, 0.45), rgba(38, 25, 147, 0) 65%);
   pointer-events: none;
 }
 
@@ -6126,7 +5629,7 @@ path.country.is-dimmed {
 .news-hero__subtitle {
   font-size: 17px;
   line-height: 1.55;
-  color: rgba(251, 245, 239, 0.82);
+  color: rgba(255, 249, 242, 0.82);
   margin: 0;
   max-width: 560px;
 }
@@ -6169,8 +5672,8 @@ path.country.is-dimmed {
    counter + prev/next buttons + progress bar (see components/NewsTicker.jsx)
    --- */
 .news-ticker {
-  border-top: 1px solid rgba(158, 206, 154, 0.28);
-  background: #063f46;
+  border-top: 1px solid rgba(218, 251, 94, 0.28);
+  background: #20243a;
   position: relative;
 }
 
@@ -6211,7 +5714,7 @@ path.country.is-dimmed {
   gap: 12px;
   padding: 12px 18px;
   text-decoration: none;
-  color: rgba(251, 245, 239, 0.94);
+  color: rgba(255, 249, 242, 0.94);
   animation: news-ticker-fade 0.3s ease;
 }
 
@@ -6267,7 +5770,7 @@ path.country.is-dimmed {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  border: 1px solid rgba(158, 206, 154, 0.4);
+  border: 1px solid rgba(218, 251, 94, 0.4);
   background: transparent;
   color: var(--bg);
   font-size: 16px;
@@ -6279,7 +5782,7 @@ path.country.is-dimmed {
 }
 
 .news-ticker__btn:hover:not(:disabled) {
-  background: rgba(158, 206, 154, 0.16);
+  background: rgba(218, 251, 94, 0.16);
 }
 
 .news-ticker__btn:disabled {
@@ -6289,7 +5792,7 @@ path.country.is-dimmed {
 
 .news-ticker__progress-track {
   height: 2px;
-  background: rgba(158, 206, 154, 0.18);
+  background: rgba(218, 251, 94, 0.18);
   overflow: hidden;
 }
 
@@ -6446,7 +5949,7 @@ path.country.is-dimmed {
   border: 1px solid var(--border);
   border-radius: 20px;
   overflow: hidden;
-  box-shadow: 0 12px 30px rgba(30, 42, 44, 0.06);
+  box-shadow: 0 12px 30px rgba(32, 36, 58, 0.06);
   display: flex;
   flex-wrap: wrap;
   margin-bottom: 22px;
@@ -6882,7 +6385,8 @@ path.country.is-dimmed {
 }
 .wt-axis span {
   position: absolute;
-  font-family: ui-monospace, "SF Mono", monospace;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   font-weight: 500;
   line-height: 1;
@@ -6975,7 +6479,8 @@ path.country.is-dimmed {
 }
 .wt-row__years-inline {
   display: none;
-  font-family: ui-monospace, "SF Mono", monospace;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   font-weight: 500;
   color: var(--muted);
@@ -7008,7 +6513,8 @@ path.country.is-dimmed {
   position: absolute;
   top: 9px;
   padding: 0 8px;
-  font-family: ui-monospace, "SF Mono", monospace;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   font-weight: 500;
   line-height: 12px;

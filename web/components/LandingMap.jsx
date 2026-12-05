@@ -12,12 +12,12 @@ const H = 700;
 // can be compared in /compare (not live data). Direct port of the Home.html
 // design from Claude Design.
 const POINTS = [
-  { country: "Canada", flag: "🇨🇦", label: "GDP", value: "2.3 Trillion", lon: -106, lat: 58, dx: 0, dy: -14 },
-  { country: "Spain", flag: "🇪🇸", label: "Population", value: "48.8 Million", lon: -3.7, lat: 40, dx: -30, dy: -16 },
-  { country: "Japan", flag: "🇯🇵", label: "Surface", value: "377,975 km²", lon: 138, lat: 37, dx: 60, dy: -14 },
-  { country: "Brazil", flag: "🇧🇷", label: "Population", value: "212.6 Million", lon: -51, lat: -11, dx: 0, dy: -14 },
-  { country: "Kenya", flag: "🇰🇪", label: "GDP", value: "108 Billion", lon: 37.9, lat: 0.2, dx: 40, dy: -14 },
-  { country: "Australia", flag: "🇦🇺", label: "Surface", value: "7,692,024 km²", lon: 134, lat: -25, dx: 0, dy: -14 },
+  { country: "Canada", metric: "gdp", label: "GDP", value: "2.3 Trillion", lon: -106, lat: 58, dx: 0, dy: -14 },
+  { country: "Spain", metric: "population", label: "Population", value: "48.8 Million", lon: -3.7, lat: 40, dx: -30, dy: -16 },
+  { country: "Japan", metric: "surface", label: "Surface", value: "377,975 km²", lon: 138, lat: 37, dx: 60, dy: -14 },
+  { country: "Brazil", metric: "population", label: "Population", value: "212.6 Million", lon: -51, lat: -11, dx: 0, dy: -14 },
+  { country: "Kenya", metric: "gdp", label: "GDP", value: "108 Billion", lon: 37.9, lat: 0.2, dx: 40, dy: -14 },
+  { country: "Australia", metric: "surface", label: "Surface", value: "7,692,024 km²", lon: 134, lat: -25, dx: 0, dy: -14 },
 ];
 
 export default function LandingMap() {
@@ -64,37 +64,31 @@ export default function LandingMap() {
               (POINTS.some((p) => p.country === d.properties.name) ? " is-highlighted" : "")
           );
 
-        // clean up pins/dots from a previous effect run (e.g. React Strict Mode)
+        // clean up pins from a previous effect run (e.g. React Strict Mode)
         zone.querySelectorAll(".landing-pin, .landing-dot").forEach((el) => el.remove());
 
+        // Guía v2 data card: white, radius 16, a bar in the metric's color
+        // (GDP fucsia, population aqua, surface coral).
         POINTS.forEach((p) => {
           const [x, y] = projection([p.lon, p.lat]);
           const px = (v) => (v * 100) / W + "%";
           const py = (v) => (v * 100) / H + "%";
 
-          const dot = document.createElement("div");
-          dot.className = "landing-dot";
-          dot.style.left = px(x);
-          dot.style.top = py(y);
-          zone.appendChild(dot);
-
           const pin = document.createElement("div");
-          pin.className = "landing-pin";
+          pin.className = "landing-pin landing-pin--" + p.metric;
           pin.style.left = px(x + p.dx);
           pin.style.top = py(y + p.dy);
           pin.innerHTML =
-            '<span class="landing-pin__flag" aria-hidden="true">' +
-            p.flag +
-            "</span><span>" +
+            '<span class="landing-pin__bar" aria-hidden="true"></span><span class="landing-pin__text">' +
             '<span class="landing-pin__label">' +
             p.label +
             "</span>" +
-            '<div class="landing-pin__value">' +
+            '<span class="landing-pin__value">' +
             p.value +
-            "</div>" +
-            '<div class="landing-pin__country">' +
+            "</span>" +
+            '<span class="landing-pin__country">' +
             p.country +
-            "</div></span>";
+            "</span></span>";
           zone.appendChild(pin);
         });
       })
@@ -113,7 +107,7 @@ export default function LandingMap() {
         className="landing-map__svg"
         viewBox={`0 0 ${W} ${H}`}
         role="img"
-        aria-label="World map with example data for six countries"
+        aria-label="World map highlighting Canada, Spain, Japan, Brazil, Kenya and Australia"
       />
       {error && <p className="landing-map__error">Couldn&apos;t load the map: {error}</p>}
     </div>

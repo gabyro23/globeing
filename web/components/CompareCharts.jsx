@@ -8,7 +8,9 @@ function StatCard({ indicator, rows }) {
     <div className="compare-stats-card">
       <div className="compare-stats-card__header">
         <span className="compare-stats-card__title">{indicator.label}</span>
-        <span className="compare-stats-card__category">{indicator.category}</span>
+        <span className={`compare-stats-card__category compare-stats-card__category--${indicator.category.toLowerCase()}`}>
+          {indicator.category}
+        </span>
       </div>
       <div className="compare-stats-card__rows">
         {rows.map((r) => (
@@ -42,7 +44,7 @@ export default function CompareStatsGrid({ countries, category }) {
       <header className="compare-stats__header">
         <h2>Individual stats</h2>
         <p>
-          {shown.length} {shown.length === 1 ? "indicator" : "indicators"}
+          <span className="count-pill">{shown.length}</span> {shown.length === 1 ? "indicator" : "indicators"}
           {category === "All" ? " across four categories" : ` in ${category}`}
         </p>
       </header>

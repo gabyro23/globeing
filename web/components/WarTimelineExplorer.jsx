@@ -15,6 +15,7 @@
 //     actors[] }
 import { useId, useMemo, useState } from "react";
 import { WAR_CONTINENTS } from "../lib/warTimeline";
+import SearchIcon from "./SearchIcon";
 
 const START = 1946;
 
@@ -209,7 +210,7 @@ export default function WarTimelineExplorer({ wars: rawWars, currentYear }) {
           </label>
           <div className="wt-search">
             <span className="wt-search__icon" aria-hidden="true">
-              ⌕
+              <SearchIcon size={18} />
             </span>
             <input
               id={actorListId + "-input"}

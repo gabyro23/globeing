@@ -35,6 +35,7 @@ export default async function WarTimelinePage() {
   return (
     <div className="wt-page">
       <div className="app-hero">
+        <span className="eyebrow">Explore</span>
         <h1 className="app-hero__title">War Timeline</h1>
         <p className="app-hero__subtitle">
           Every war since 1946 on a single timeline — who fought, against whom, and for how long. Filter

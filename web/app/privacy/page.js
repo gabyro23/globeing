@@ -12,6 +12,7 @@ export default function PrivacyPage() {
   return (
     <>
       <div className="app-hero">
+        <span className="eyebrow">About</span>
         <h1 className="app-hero__title">Privacy Policy</h1>
         <p className="app-hero__subtitle">Last updated: September 25, 2026</p>
       </div>

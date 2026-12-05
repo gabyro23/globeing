@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import * as d3 from "d3";
 import { mainLandmassFeature } from "../lib/mainLandmass";
+import { paletteColor } from "../lib/palette";
 
 const MINI_PAD = 3; // px — inner margin so the stroke doesn't get clipped
 const MINI_MIN_VISIBLE = 8; // px — floor so a small country doesn't disappear
@@ -24,7 +25,7 @@ export default function TrueScalePanel({
 }) {
   const items = useMemo(() => {
     return countries
-      .map((country) => {
+      .map((country, index) => {
         const feature = featureMap.get(country.iso3);
         if (!feature) return null;
 
@@ -50,6 +51,7 @@ export default function TrueScalePanel({
         const [[x0, y0], [x1, y1]] = bounds;
         return {
           iso3: country.iso3,
+          color: paletteColor(index),
           name: country.name,
           flag: country.flag,
           pathD,
@@ -98,7 +100,7 @@ export default function TrueScalePanel({
                 role="img"
                 aria-label={`True scale of ${item.name}`}
               >
-                <path d={item.pathD} className="pictogram-mini-silhouette" />
+                <path d={item.pathD} className="pictogram-mini-silhouette" style={{ fill: item.color }} />
               </svg>
             </div>
             <span className="true-scale-panel__item-flag" aria-hidden="true">{item.flag}</span>

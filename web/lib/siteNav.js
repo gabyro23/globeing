@@ -28,6 +28,8 @@ export const NAV_GROUPS = [
   {
     id: "play",
     label: "Play",
+    // The header calls this group "Games" (Guía v2); the footer keeps "Play".
+    headerLabel: "Games",
     items: [
       { href: "/crosswords", label: "Crosswords", description: "Geopolitics crossword boards", icon: "crossword" },
       {

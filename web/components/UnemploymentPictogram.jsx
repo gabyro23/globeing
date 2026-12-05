@@ -82,14 +82,14 @@ function Figure({ state, pose, clipId }) {
 // .pictogram-canvas / .pictogram-stats structure as the other comparison
 // views (CompareResults renders the shared legend footer below, and sizes
 // `canvasHeight` from CANVAS_CONTENT_HEIGHT above).
-export default function UnemploymentPictogram({ country, canvasHeight }) {
+export default function UnemploymentPictogram({ country, canvasHeight, accent }) {
   const ratePct = Number(country.unemployment_pct) || 0;
   const states = useMemo(() => statesForRate(ratePct), [ratePct]);
   const seed = useMemo(() => seedFor(country.iso3), [country.iso3]);
   const unemployedShare = ratePct / UNIT_PCT;
 
   return (
-    <div className="pictogram-column">
+    <div className="pictogram-column" style={accent ? { "--pg-fill": accent } : undefined}>
       <h3 className="pictogram-column__title">
         {country.flag} {country.name}
       </h3>

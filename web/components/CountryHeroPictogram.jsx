@@ -2,17 +2,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import CountryPictogram from "./CountryPictogram";
-import GdpPerCapitaPictogram from "./GdpPerCapitaPictogram";
+import { MiniShape, BagScene, Person } from "./VisualBits";
+import { formatArea, formatPopulation, formatIndicatorValue, formatNumber } from "../lib/format";
 import { loadWorld, featuresByAlpha3 } from "../lib/worldAtlas";
-import { niceIconValue, pictogramViewPad } from "../lib/pictogram";
+import { niceIconValue } from "../lib/pictogram";
 
-const BOX_SIZE = 300;
-const CANVAS_HEIGHT = BOX_SIZE + pictogramViewPad(BOX_SIZE) * 2;
+const BOX_SIZE = 420;
 
-// How many money bags the GDP-per-capita view should show at most for a
-// single country — same target CompareResults uses for that view (one
-// personita next to a modest stack of bags reads better than a huge one).
-const GDP_PER_CAPITA_TARGET_MAX_ICONS = 20;
 
 // Client-only wrapper so the /country/[slug] server page can stay a
 // server component (needed for generateStaticParams + real metadata):
@@ -59,10 +55,6 @@ export default function CountryHeroPictogram({ country }) {
   }, [country.iso3]);
 
   const iconValue = useMemo(() => niceIconValue(Number(country.population) || 0), [country.population]);
-  const gdpPerCapitaIconValue = useMemo(
-    () => niceIconValue(Number(country.gdp_per_capita_usd) || 0, GDP_PER_CAPITA_TARGET_MAX_ICONS),
-    [country.gdp_per_capita_usd]
-  );
 
   if (error) {
     return <p className="pictogram-missing">Couldn&apos;t load the map: {error}</p>;
@@ -74,26 +66,75 @@ export default function CountryHeroPictogram({ country }) {
     );
   }
 
+  const gdpPc = Number(country.gdp_per_capita_usd) || 0;
+  const density = Number(country.population_density) || 0;
+
+  const head = (kicker) => (
+    <div className="vis-head">
+      <MiniShape feature={feature} color="#78DEE4" width={62} height={40} />
+      <div className="vis-head__text">
+        <span className="vis-head__label">{kicker}</span>
+        <span className="vis-head__name">
+          {country.flag} {country.name}
+        </span>
+      </div>
+    </div>
+  );
+
   return (
-    <div className="pictogram-countries">
-      {feature ? (
-        <CountryPictogram
-          country={country}
-          feature={feature}
-          boxSize={BOX_SIZE}
-          canvasHeight={CANVAS_HEIGHT}
-          iconValue={iconValue}
-        />
-      ) : (
-        <p className="pictogram-missing" style={{ minHeight: CANVAS_HEIGHT }}>
-          We don&apos;t have a detailed map shape for {country.name} yet.
+    <div className="hs-cards">
+      <div className="hs-card">
+        {head("DENSITY")}
+        {feature ? (
+          <div className="hs-card__shape vis-col">
+            <CountryPictogram
+              country={country}
+              feature={feature}
+              boxSize={BOX_SIZE}
+              iconValue={iconValue}
+              accent="var(--aqua)"
+            />
+          </div>
+        ) : (
+          <p className="pictogram-missing">We don&apos;t have a detailed map shape for {country.name} yet.</p>
+        )}
+        <div className="vis-value-row vis-value-row--start">
+          <span className="hs-card__big">{density ? formatNumber(Math.round(density)) : "—"}</span>
+          <span className="vis-value-unit">people per km²</span>
+        </div>
+        <dl>
+          <div>
+            <dt>Area</dt>
+            <dd>{formatArea(country.area_km2)}</dd>
+          </div>
+          <div>
+            <dt>Population</dt>
+            <dd>{formatPopulation(country.population)}</dd>
+          </div>
+        </dl>
+        <p className="hs-card__legend">
+          <Person pose="stand" width={12} height={24} label="" />
+          Each icon represents {formatNumber(iconValue)} people.
         </p>
-      )}
-      <GdpPerCapitaPictogram
-        country={country}
-        iconValue={gdpPerCapitaIconValue}
-        canvasHeight={CANVAS_HEIGHT}
-      />
+      </div>
+
+      <div className="hs-card">
+        {head("GDP PER CAPITA")}
+        {gdpPc > 0 ? (
+          <>
+            <BagScene value={gdpPc} color="#78DEE4" ink="#20243A" pose="wave" idPrefix={`hs-${country.iso3}`} bagSize={30} />
+            <div className="vis-value-row">
+              <span className="hs-card__big">{formatIndicatorValue(gdpPc, "US$")}</span>
+              <span className="vis-hand-note hs-card__note">≈ {Math.round(gdpPc / 2000).toLocaleString("en-US")} bags each!</span>
+            </div>
+            <p className="hs-card__caption">
+              per person, per year. Each bag is US$ 2,000 of yearly output (GDP per capita, current US$).
+            </p>
+          </>
+        ) : (
+          <p className="pictogram-missing">No GDP per capita data for {country.name}.</p>
+        )}
+      </div>
     </div>
   );
 }

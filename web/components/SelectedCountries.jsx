@@ -70,7 +70,7 @@ export default function SelectedCountries({ selectedCountries, onRemove, onReord
         </div>
         <button
           type="button"
-          className="btn-primary"
+          className="btn-primary compare-sticky-bar__cta"
           disabled={!canOpenCompare}
           title={canOpenCompare ? "Compare these countries" : "Pick at least 2 countries to compare"}
           onClick={onOpenCompare}

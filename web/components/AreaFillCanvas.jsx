@@ -91,6 +91,8 @@ export default function AreaFillCanvas({ targetCountry, targetFeature, filledFra
           >
             <path d={outline.pathD} className="area-fill-canvas__target" />
             {waterPathD && <path d={waterPathD} className="area-fill-canvas__water" />}
+            {/* outline redrawn on top so the fill never covers the contour */}
+            <path d={outline.pathD} className="area-fill-canvas__outline" />
           </svg>
         )}
       </div>

@@ -2,28 +2,16 @@
 
 import { useEffect, useMemo, useState } from "react";
 import CountryPictogram from "./CountryPictogram";
-import GdpPerCapitaPictogram, { PERSON_HEIGHT as GDP_PER_CAPITA_PERSON_HEIGHT, bagStackHeight } from "./GdpPerCapitaPictogram";
-import UnemploymentPictogram, {
-  CANVAS_CONTENT_HEIGHT as UNEMPLOYMENT_CANVAS_CONTENT_HEIGHT,
-  UNIT_PCT as UNEMPLOYMENT_UNIT_PCT,
-} from "./UnemploymentPictogram";
-import { EMPLOYED_POSES, IDLE_POSES, renderPrimitives as renderEmploymentPrimitives } from "../lib/employmentIcons";
 import TrueScalePanel from "./TrueScalePanel";
+import { paletteColor, paletteHex, paletteInkHex } from "../lib/palette";
+import { CountryHead, BagScene, bagUnitFor, Bag, WorkforceGrid, GdpCoins, Person, PersonBody, formatMoneyLong } from "./VisualBits";
 import CompareStatsGrid from "./CompareCharts";
 import { CATEGORIES } from "../lib/indicators";
 import { loadWorld, featuresByAlpha3 } from "../lib/worldAtlas";
-import { niceIconValue, pictogramViewPad, iconCountForValue } from "../lib/pictogram";
-import { formatNumber, formatIndicatorValue } from "../lib/format";
+import { niceIconValue, pictogramViewPad } from "../lib/pictogram";
+import { formatNumber } from "../lib/format";
 
-// How many bags the biggest GDP in the group should show, roughly — kept
-// lower than the population target since a bag icon is visually "heavier"
-// than a personita.
-const GDP_TARGET_MAX_ICONS = 90;
 
-// Same idea for the "GDP per capita" view, but capped lower: it's one
-// personita next to its own stack of bags, so there's much less room and
-// no need for as many icons to read clearly.
-const GDP_PER_CAPITA_TARGET_MAX_ICONS = 20;
 
 const BOX_SIZE = 260; // px — size of the largest country in the compared set
 // Height reserved for each country's canvas: the reference size plus the
@@ -31,15 +19,6 @@ const BOX_SIZE = 260; // px — size of the largest country in the compared set
 // 3D edge and shadow don't get clipped or overlap the badge/title.
 const CANVAS_HEIGHT = BOX_SIZE + pictogramViewPad(BOX_SIZE) * 2;
 
-// .pictogram-canvas's own all-around padding (app/globals.css) — reused
-// here so the GDP-per-capita/Unemployment canvases below are sized to
-// actually fit their (much smaller) content instead of borrowing the
-// silhouette canvas's height and leaving a big gap above the figures.
-const PICTOGRAM_CANVAS_PADDING = 20;
-
-// Unemployment's grid is a fixed 25 icons (5x5), so its canvas height
-// doesn't depend on the comparison group like GDP-per-capita/generic do.
-const UNEMPLOYMENT_CANVAS_HEIGHT = UNEMPLOYMENT_CANVAS_CONTENT_HEIGHT + PICTOGRAM_CANVAS_PADDING * 2;
 
 // The only four indicators the "Visual comparison" screen offers a
 // dedicated pictogram for. (Individual stats below still lists every
@@ -62,25 +41,28 @@ const COMPARISON_INDICATORS = [
     label: "GDP",
     category: "Economy",
     needsMap: true,
-    description: "A stack of money bags per country — each bag represents a fixed share of GDP.",
+    description: "How big is each economy? Every coin's area matches the country's total GDP, so you can see at a glance how many times one fits in another.",
   },
   {
     key: "gdp_per_capita_usd",
     label: "GDP per capita",
     category: "Economy",
     needsMap: false,
-    description: "One personita per country, next to a stack of money bags sized to its GDP per capita.",
+    description: "How rich is the average person? Each person carries their share of the country's yearly output, in bags of US$ 2,000.",
   },
   {
     key: "unemployment_pct",
     label: "Unemployment",
     category: "Economy",
     needsMap: false,
-    description: "25 figures per country — grey ones are unemployed, one per 4% of the labor force.",
+    description: "Out of every 100 people who can and want to work, how many can't find a job?",
   },
 ];
 
 const DEFAULT_INDICATOR_KEY = "density";
+
+// The three people in "GDP per capita" strike different poses (design).
+const GDPPC_POSES = ["stand", "wave", "walk"];
 
 // "True scale" box: initial size (height in px, for the largest country in
 // the group) and limits for the enlarge/shrink buttons.
@@ -137,31 +119,28 @@ export default function CompareResults({ countries }) {
     () => Math.max(...countries.map((c) => Number(c.gdp_usd) || 0), 1),
     [countries]
   );
-  const gdpIconValue = useMemo(() => niceIconValue(maxGdp, GDP_TARGET_MAX_ICONS), [maxGdp]);
 
   const maxGdpPerCapita = useMemo(
     () => Math.max(...countries.map((c) => Number(c.gdp_per_capita_usd) || 0), 1),
     [countries]
   );
-  const gdpPerCapitaIconValue = useMemo(
-    () => niceIconValue(maxGdpPerCapita, GDP_PER_CAPITA_TARGET_MAX_ICONS),
-    [maxGdpPerCapita]
-  );
 
-  // Sized to this view's actual content (a person + however many bags the
-  // richest country in the group needs), not to CountryPictogram's much
-  // taller silhouette canvas — see PERSON_HEIGHT/bagStackHeight in
-  // GdpPerCapitaPictogram for why reusing CANVAS_HEIGHT left a big empty
-  // gap above the figures.
-  const gdpPerCapitaCanvasHeight = useMemo(() => {
-    const maxBagCount = Math.max(
-      ...countries.map((c) => iconCountForValue(Number(c.gdp_per_capita_usd) || 0, gdpPerCapitaIconValue)),
-      0
-    );
-    return (
-      Math.max(GDP_PER_CAPITA_PERSON_HEIGHT, bagStackHeight(maxBagCount)) + PICTOGRAM_CANVAS_PADDING * 2
-    );
-  }, [countries, gdpPerCapitaIconValue]);
+
+  const smallestGdp = useMemo(() => {
+    const withGdp = countries.filter((c) => Number(c.gdp_usd) > 0);
+    if (withGdp.length === 0) return null;
+    return withGdp.reduce((a, b) => (Number(b.gdp_usd) < Number(a.gdp_usd) ? b : a));
+  }, [countries]);
+  const smallestColor = smallestGdp ? paletteHex(countries.indexOf(smallestGdp)) : paletteHex(0);
+  // Dots per row on the right of the GDP view: one dot = one "smallest
+  // economy", unless the gap is so big a row would need more than ~60.
+  const coinUnit = useMemo(() => {
+    if (!smallestGdp) return 1;
+    const maxRatio = maxGdp / Number(smallestGdp.gdp_usd);
+    for (const u of [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000]) if (maxRatio / u <= 60) return u;
+    return 1000;
+  }, [maxGdp, smallestGdp]);
+  const gdpPcUnit = useMemo(() => bagUnitFor(maxGdpPerCapita), [maxGdpPerCapita]);
 
   if (!activeView) return null;
 
@@ -186,172 +165,270 @@ export default function CompareResults({ countries }) {
         </div>
       </div>
 
-      <div className="compare-modal">
-        <header className="compare-modal__header">
-          <div>
-            <h2>Visual comparison</h2>
-            <p>{activeView.description}</p>
+      <div className="compare-modal vis-card">
+        <header className="vis-card__header">
+          <h2 className="vis-card__title">Visual comparison</h2>
+          <p className="vis-card__desc">
+            {activeView.key === "gdp_per_capita_usd"
+              ? `How rich is the average person? Each person carries their share of the country's yearly output, in bags of US$ ${gdpPcUnit.toLocaleString("en-US")}.`
+              : activeView.description}
+          </p>
+          <div className="vis-card__controls">
+            <div className="vis-card__by">
+              <span className="vis-card__by-label">Compare by:</span>
+              {visibleIndicators.map((ind) => (
+                <button
+                  key={ind.key}
+                  type="button"
+                  aria-pressed={activeView.key === ind.key}
+                  className={"vis-chip" + (activeView.key === ind.key ? " is-active" : "")}
+                  onClick={() => setActiveIndicator(ind.key)}
+                >
+                  {ind.label}
+                </button>
+              ))}
+            </div>
+            <div className="vis-card__legend">
+              {countries.map((c, i) => (
+                <span key={c.iso3} className="vis-card__legend-item">
+                  <span className="vis-dot" style={{ background: paletteHex(i) }} aria-hidden="true" />
+                  {c.name}
+                </span>
+              ))}
+            </div>
           </div>
         </header>
 
-        <div className="compare-modal__indicators">
-          <span className="compare-modal__indicators-label">Compare by:</span>
-          <div className="compare-modal__indicators-list">
-            {visibleIndicators.map((ind) => (
-              <label className="indicator-chip" key={ind.key}>
-                <input
-                  type="radio"
-                  name="comparison-indicator"
-                  checked={activeView.key === ind.key}
-                  onChange={() => setActiveIndicator(ind.key)}
-                />
-                <span>{ind.label}</span>
-              </label>
-            ))}
+        {needsMap && mapError && (
+          <div className="vis-card__status status status--error">
+            <span>Couldn&apos;t load the map: {mapError}</span>
           </div>
-        </div>
+        )}
 
-        <div className="compare-modal__body">
-          {needsMap && mapError && (
-            <div className="status status--error">
-              <span>Couldn&apos;t load the map: {mapError}</span>
-            </div>
-          )}
+        {needsMap && !mapError && !featureMap && (
+          <div className="vis-card__status status">
+            <span className="status__spinner" aria-hidden="true" />
+            <span>Loading silhouettes…</span>
+          </div>
+        )}
 
-          {needsMap && !mapError && !featureMap && (
-            <div className="status">
-              <span className="status__spinner" aria-hidden="true" />
-              <span>Loading silhouettes…</span>
-            </div>
-          )}
-
-          {mapReady && (
-            <>
-              {activeView.key === "density" && (
-                <div className="pictogram-row">
-                  <TrueScalePanel
-                    countries={countries}
-                    featureMap={featureMap}
-                    maxArea={maxArea}
-                    size={trueScaleSize}
-                    onIncrease={() => setTrueScaleSize((s) => Math.min(s + TRUE_SCALE_STEP, TRUE_SCALE_MAX))}
-                    onDecrease={() => setTrueScaleSize((s) => Math.max(s - TRUE_SCALE_STEP, TRUE_SCALE_MIN))}
-                    canIncrease={trueScaleSize < TRUE_SCALE_MAX}
-                    canDecrease={trueScaleSize > TRUE_SCALE_MIN}
+        {mapReady && activeView.key === "density" && (
+          <div className="vis-density">
+            <TrueScalePanel
+              countries={countries}
+              featureMap={featureMap}
+              maxArea={maxArea}
+              size={trueScaleSize}
+              onIncrease={() => setTrueScaleSize((s) => Math.min(s + TRUE_SCALE_STEP, TRUE_SCALE_MAX))}
+              onDecrease={() => setTrueScaleSize((s) => Math.max(s - TRUE_SCALE_STEP, TRUE_SCALE_MIN))}
+              canIncrease={trueScaleSize < TRUE_SCALE_MAX}
+              canDecrease={trueScaleSize > TRUE_SCALE_MIN}
+            />
+            <div className="vis-density__cols">
+              {countries.map((country, i) => (
+                <div className="vis-col" key={country.iso3}>
+                  <CountryHead
+                    country={country}
+                    feature={featureMap.get(country.iso3)}
+                    color={paletteHex(i)}
+                    label={`COUNTRY ${i + 1}`}
                   />
-
-                  <div className="pictogram-countries">
-                    {countries.map((country) => (
-                      <CountryPictogram
-                        key={country.iso3}
-                        country={country}
-                        feature={featureMap.get(country.iso3)}
-                        boxSize={BOX_SIZE}
-                        canvasHeight={CANVAS_HEIGHT}
-                        iconValue={iconValue}
-                      />
-                    ))}
-                  </div>
+                  <CountryPictogram
+                    country={country}
+                    feature={featureMap.get(country.iso3)}
+                    boxSize={BOX_SIZE}
+                    canvasHeight={CANVAS_HEIGHT}
+                    iconValue={iconValue}
+                    accent={paletteColor(i)}
+                  />
                 </div>
-              )}
+              ))}
+            </div>
+          </div>
+        )}
 
-              {activeView.key === "gdp_usd" && (
-                <div className="pictogram-gdp-row">
-                  <div className="pictogram-countries">
-                    {countries.map((country) => (
-                      <CountryPictogram
-                        key={country.iso3}
-                        country={country}
-                        feature={featureMap.get(country.iso3)}
-                        boxSize={BOX_SIZE}
-                        canvasHeight={CANVAS_HEIGHT}
-                        iconValue={gdpIconValue}
-                        metric="gdp"
-                        showStats={false}
-                      />
-                    ))}
+        {mapReady && activeView.key === "gdp_usd" && (
+          <div className="vis-gdp">
+            <div className="vis-gdp__left">
+              <GdpCoins
+                countries={countries}
+                colors={countries.map((_, i) => paletteHex(i))}
+                inks={countries.map((_, i) => paletteInkHex(i))}
+                smallest={smallestGdp}
+              />
+              <div className="vis-gdp__cards">
+                {countries.map((country, i) => (
+                  <div className="vis-gdp__card" key={country.iso3}>
+                    <CountryHead
+                      country={country}
+                      feature={featureMap.get(country.iso3)}
+                      color={paletteHex(i)}
+                      label={`COUNTRY ${i + 1}`}
+                      shapeSize={36}
+                      nameSize={17}
+                    />
+                    <span className="vis-gdp__value">{formatMoneyLong(country.gdp_usd)}</span>
                   </div>
-                </div>
-              )}
+                ))}
+              </div>
+            </div>
+            {smallestGdp && (
+              <div className="vis-gdp__right">
+                <span className="vis-kicker">MEASURED IN {smallestGdp.name.toUpperCase()}S</span>
+                <p className="vis-gdp__explain">
+                  The smallest economy in the group becomes the unit: each {coinUnit > 1 ? "dot" : "coin"} is{" "}
+                  {coinUnit > 1 ? `${coinUnit.toLocaleString("en-US")} ${smallestGdp.name}s` : `one ${smallestGdp.name}`},{" "}
+                  {formatMoneyLong(Number(smallestGdp.gdp_usd) * coinUnit)}.
+                </p>
+                {countries.map((country) => {
+                  const ratio = (Number(country.gdp_usd) || 0) / Number(smallestGdp.gdp_usd);
+                  const dots = ratio / coinUnit;
+                  const full = Math.floor(dots);
+                  const frac = dots - full;
+                  return (
+                    <div className="vis-gdp__row" key={country.iso3}>
+                      <div className="vis-gdp__row-head">
+                        <span className="vis-gdp__row-name">
+                          {country.flag} {country.name}
+                        </span>
+                        <span className="vis-pill">
+                          ×{ratio >= 100 ? Math.round(ratio).toLocaleString("en-US") : ratio.toFixed(1)}
+                        </span>
+                      </div>
+                      <div className="vis-gdp__dots">
+                        {Array.from({ length: full }, (_, k) => (
+                          <span key={k} className="vis-coin-dot" style={{ background: smallestColor }} />
+                        ))}
+                        {frac >= 0.05 && (
+                          <span className="vis-coin-dot vis-coin-dot--partial">
+                            <span style={{ width: `${Math.round(frac * 100)}%`, background: smallestColor }} />
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
 
-              {activeView.key === "gdp_per_capita_usd" && (
-                <div className="pictogram-gdp-row">
-                  <div className="pictogram-countries">
-                    {countries.map((country) => (
-                      <GdpPerCapitaPictogram
-                        key={country.iso3}
-                        country={country}
-                        iconValue={gdpPerCapitaIconValue}
-                        canvasHeight={gdpPerCapitaCanvasHeight}
-                      />
-                    ))}
+        {activeView.key === "gdp_per_capita_usd" && (
+          <div className="vis-cols">
+            {countries.map((country, i) => {
+              const v = Number(country.gdp_per_capita_usd) || 0;
+              const ref = Number(countries[0].gdp_per_capita_usd) || 0;
+              return (
+                <div className="vis-col" key={country.iso3}>
+                  <CountryHead
+                    country={country}
+                    feature={featureMap?.get(country.iso3)}
+                    color={paletteHex(i)}
+                    label={`COUNTRY ${i + 1}`}
+                  />
+                  <BagScene
+                    value={v}
+                    unit={gdpPcUnit}
+                    color={paletteHex(i)}
+                    ink={paletteInkHex(i)}
+                    pose={GDPPC_POSES[i % GDPPC_POSES.length]}
+                    idPrefix={`gdppc-${country.iso3}`}
+                  />
+                  <div className="vis-value-row">
+                    <span className="vis-value">US$ {Math.round(v).toLocaleString("en-US")}</span>
+                    <span className="vis-hand-note">
+                      {i === 0 ? "the reference" : ref > 0 ? `${(v / ref).toFixed(1)}× ${countries[0].name}` : ""}
+                    </span>
                   </div>
+                  <span className="vis-caption">
+                    per person, per year · ≈ {(v / gdpPcUnit).toFixed(1)} bags
+                  </span>
                 </div>
-              )}
+              );
+            })}
+          </div>
+        )}
 
-              {activeView.key === "unemployment_pct" && (
-                <div className="pictogram-gdp-row">
-                  <div className="pictogram-countries">
-                    {countries.map((country) => (
-                      <UnemploymentPictogram
-                        key={country.iso3}
-                        country={country}
-                        canvasHeight={UNEMPLOYMENT_CANVAS_HEIGHT}
+        {activeView.key === "unemployment_pct" && (
+          <div className="vis-cols">
+            {countries.map((country, i) => {
+              const rate = Number(country.unemployment_pct);
+              const has = Number.isFinite(rate) && country.unemployment_pct != null;
+              const n = has ? Math.round(rate) : 0;
+              return (
+                <div className="vis-col" key={country.iso3}>
+                  <CountryHead
+                    country={country}
+                    feature={featureMap?.get(country.iso3)}
+                    color={paletteHex(i)}
+                    label={`COUNTRY ${i + 1}`}
+                  />
+                  <div className="vis-scene vis-scene--grid">
+                    {has ? (
+                      <WorkforceGrid
+                        rate={rate}
+                        color={paletteHex(i)}
+                        label={`${rate.toFixed(1)}% unemployment: about ${n} of every 100 people in the workforce`}
                       />
-                    ))}
+                    ) : (
+                      <p className="pictogram-missing">No unemployment data for {country.name}.</p>
+                    )}
                   </div>
+                  {has && (
+                    <>
+                      <div className="vis-value-row vis-value-row--start">
+                        <span className="vis-value vis-value--xl">{rate.toFixed(1)}%</span>
+                        <span className="vis-value-unit">unemployed</span>
+                      </div>
+                      <span className="vis-caption">
+                        ≈ <strong>{n} of every 100</strong> people in the workforce are looking for a job.
+                      </span>
+                    </>
+                  )}
                 </div>
-              )}
-
-            </>
-          )}
-        </div>
+              );
+            })}
+          </div>
+        )}
 
         {activeView.key === "density" && mapReady && (
-          <footer className="compare-modal__legend">
-            <span className="compare-modal__legend-icon" aria-hidden="true">
-              🧍
-            </span>
+          <footer className="vis-card__footer">
+            <Person pose="stand" width={12} height={24} label="" />
             <span>
-              Each icon represents {formatNumber(iconValue)} people. Size scale based on the real area
-              of {largestCountry?.name} (the largest in the group).
+              Each icon represents {formatNumber(iconValue)} people. Size scale based on the real area of{" "}
+              {largestCountry?.name} (the largest in the group).
             </span>
           </footer>
         )}
 
-        {activeView.key === "gdp_usd" && (
-          <footer className="compare-modal__legend">
-            <span className="compare-modal__legend-icon" aria-hidden="true">
-              💰
-            </span>
-            <span>Each bag represents {formatIndicatorValue(gdpIconValue, "US$")} of GDP.</span>
+        {activeView.key === "gdp_usd" && mapReady && (
+          <footer className="vis-card__footer">
+            <span className="vis-coin-dot" style={{ background: smallestColor }} aria-hidden="true" />
+            <span>Coin area is proportional to GDP (current US$). The smallest economy sets the unit.</span>
           </footer>
         )}
 
         {activeView.key === "gdp_per_capita_usd" && (
-          <footer className="compare-modal__legend">
-            <span className="compare-modal__legend-icon" aria-hidden="true">
-              💰
+          <footer className="vis-card__footer">
+            <Bag color="#20243A" ink="#FFF9F2" width={18} height={20} />
+            <span>
+              Each bag is US$ {gdpPcUnit.toLocaleString("en-US")} of yearly output per person (GDP per capita,
+              current US$).
             </span>
-            <span>Each bag represents {formatIndicatorValue(gdpPerCapitaIconValue, "US$")} of GDP per capita.</span>
           </footer>
         )}
 
         {activeView.key === "unemployment_pct" && (
-          <footer className="compare-modal__legend compare-modal__legend--split">
-            <span className="compare-modal__legend-swatch">
-              <svg width="14" height="28" viewBox="0 0 60 120" aria-hidden="true">
-                {renderEmploymentPrimitives(EMPLOYED_POSES.front)}
-              </svg>
-              Employed
-            </span>
-            <span className="compare-modal__legend-swatch">
-              <svg width="14" height="28" viewBox="0 0 60 120" aria-hidden="true">
-                {renderEmploymentPrimitives(IDLE_POSES.walk)}
-              </svg>
-              Unemployed
-            </span>
-            <span>Each figure represents {UNEMPLOYMENT_UNIT_PCT}% of the labor force.</span>
+          <footer className="vis-card__footer">
+            <svg width="12" height="24" viewBox="14 14 32 102" aria-hidden="true" style={{ overflow: "visible" }}>
+              <PersonBody pose="walk" shirt={paletteHex(0)} />
+            </svg>
+            <span>looking for work</span>
+            <svg width="12" height="24" viewBox="14 14 32 102" aria-hidden="true" style={{ marginLeft: 16 }}>
+              <PersonBody pose="stand" shirt="#E0D7CB" ink="#E0D7CB" />
+            </svg>
+            <span>employed</span>
+            <span>· 100 people = the workforce. Rates are rounded to the nearest person.</span>
           </footer>
         )}
       </div>

@@ -230,7 +230,10 @@ export default function CrosswordGame() {
     <div className="crossword-game">
       <div className="crossword-hero">
         <div className="crossword-hero__copy">
-          <h1 className="app-hero__title">Crosswords of the world</h1>
+          <span className="eyebrow">Games</span>
+          <h1 className="app-hero__title">
+            Crosswords of the <span className="marker">world</span>
+          </h1>
           <p className="app-hero__subtitle">Five geopolitics boards. Pick one, hit Start, and start typing.</p>
         </div>
         <div className="crossword-stats">
@@ -328,31 +331,35 @@ export default function CrosswordGame() {
                     const solved = solvedKeys.has(key);
                     const inActiveWord = activeKeys.has(key);
 
-                    let bg = "var(--surface)";
-                    let border = "var(--crossword-cell-border)";
+                    // Guía v2 board: flat Floral cells with a 1.5px Space Indigo
+                    // border; active word in lima; the cursor cell gets a 2.5px
+                    // ultramar border. No 3D shadows, no tilt.
+                    let bg = "var(--floral)";
+                    let border = "var(--space-indigo)";
                     let color = "var(--ink)";
-                    let shadow = "0 2px 0 rgba(7,79,87,.10)";
+                    let shadow = "none";
                     let transform = "none";
 
                     if (solved) {
-                      bg = "var(--crossword-solved-bg)";
-                      border = "var(--crossword-solved-border)";
-                      color = "var(--crossword-solved-text)";
-                      shadow = "0 2px 0 rgba(7,79,87,.16)";
+                      bg = "var(--surface)";
+                      border = "var(--space-indigo)";
+                      color = "var(--ultramar)";
+                      // Solved words get their playful wobble back (plus the
+                      // pop animation in v2.css .crossword-cellwrap.is-solved).
                       transform = `rotate(${(r + c) % 2 ? -1.5 : 1.5}deg)`;
                     }
                     if (wrong) {
-                      bg = "var(--sand)";
-                      border = "var(--crossword-sand-border)";
-                      color = "var(--crossword-sand-text)";
+                      bg = "var(--coral)";
+                      border = "var(--space-indigo)";
+                      color = "var(--space-indigo)";
                     }
                     if (inActiveWord && !solved && !wrong) {
-                      bg = "var(--sage-bg-strong)";
-                      border = "var(--crossword-sel-border)";
+                      bg = "var(--lima)";
+                      border = "var(--space-indigo)";
                     }
                     if (isActive) {
-                      border = "var(--accent)";
-                      shadow = "0 0 0 5px rgba(7,113,135,.16), 0 3px 0 rgba(7,79,87,.18)";
+                      border = "var(--ultramar)";
+                      shadow = "inset 0 0 0 1px var(--ultramar)";
                       transform = "scale(1.07)";
                     }
 
@@ -360,7 +367,7 @@ export default function CrosswordGame() {
                       <div
                         key={key}
                         className={"crossword-cellwrap" + (solved ? " is-solved" : "")}
-                        style={{ width: cellSize, height: cellSize }}
+                        style={{ width: cellSize, height: cellSize, "--pop-delay": `${((r + c) % 6) * 40}ms` }}
                       >
                         {cell.num && <span className="crossword-cellnum">{cell.num}</span>}
                         <input
@@ -375,7 +382,7 @@ export default function CrosswordGame() {
                           value={value}
                           style={{
                             fontSize: Math.round(cellSize * 0.46),
-                            borderRadius: Math.round(cellSize * 0.22),
+                            borderRadius: 8,
                             background: bg,
                             borderColor: border,
                             color,

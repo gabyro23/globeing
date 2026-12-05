@@ -185,7 +185,10 @@ export default function GuessCountryGame() {
     <div className="guess-country-game">
       <div className="guess-country-hero">
         <div className="guess-country-hero__copy">
-          <h1 className="app-hero__title">Guess the country</h1>
+          <span className="eyebrow">Games</span>
+          <h1 className="app-hero__title">
+            Guess the <span className="marker">country</span>
+          </h1>
           <p className="app-hero__subtitle">
             Ten silhouettes. Type a letter or tap the keyboard — hints cost you points, not lives.
           </p>
@@ -268,8 +271,8 @@ export default function GuessCountryGame() {
                     <feGaussianBlur stdDeviation="4" />
                   </filter>
                 </defs>
-                <path d={current.path} fill="var(--ink)" opacity="0.2" filter="url(#guess-ctry-shadow)" transform="translate(4 6)" />
-                <path d={current.path} fill="url(#guess-ctry-fill)" stroke="var(--accent-deep)" strokeWidth="1.2" strokeLinejoin="round" />
+                <path d={current.path} fill="#20243A" transform="translate(5 6)" />
+                <path d={current.path} fill="#FF603B" />
               </svg>
 
               {toast && (
