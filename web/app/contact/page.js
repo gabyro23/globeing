@@ -4,10 +4,34 @@ import { useState } from "react";
 
 const CONTACT_EMAIL = "gabyro23@gmail.com";
 
+// Guía v2: line icons in a colored circle (aqua email, coral location).
+function MailIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" strokeWidth="2" />
+      <path d="M4 7 L12 13 L20 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function PinIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M12 21 C 12 21 5 14.5 5 9.5 A7 7 0 0 1 19 9.5 C 19 14.5 12 21 12 21 Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <circle cx="12" cy="9.5" r="2.6" fill="none" stroke="currentColor" strokeWidth="2" />
+    </svg>
+  );
+}
+
 const CONTACT_METHODS = [
-  { icon: "✉", label: "Email", value: "gabyro23@gmail.com" },
-  { icon: "⌘", label: "Website", value: "globeing.co" },
-  { icon: "◎", label: "Office", value: "Barcelona, Spain" },
+  { Icon: MailIcon, color: "var(--aqua)", label: "Email", value: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
+  { Icon: PinIcon, color: "var(--coral)", label: "Location", value: "Barcelona, Spain" },
 ];
 
 // Contact page: a short intro + contact details on the left, a message
@@ -41,7 +65,10 @@ export default function ContactPage() {
   return (
     <div className="contact-page">
       <div className="contact-page__intro">
-        <h1 className="app-hero__title">Contact us</h1>
+        <span className="eyebrow">About</span>
+        <h1 className="app-hero__title">
+          Contact <span className="marker">us</span>
+        </h1>
         <p className="app-hero__subtitle">
           Have questions about the data, need help comparing countries, or want to share feedback?
           We&apos;d love to hear from you.
@@ -50,12 +77,14 @@ export default function ContactPage() {
         <div className="contact-methods">
           {CONTACT_METHODS.map((m) => (
             <div className="contact-method" key={m.label}>
-              <div className="contact-method__icon" aria-hidden="true">
-                {m.icon}
+              <div className="contact-method__icon" style={{ background: m.color }} aria-hidden="true">
+                <m.Icon />
               </div>
               <div>
                 <div className="contact-method__label">{m.label}</div>
-                <div className="contact-method__value">{m.value}</div>
+                <div className="contact-method__value">
+                  {m.href ? <a href={m.href}>{m.value}</a> : m.value}
+                </div>
               </div>
             </div>
           ))}
@@ -63,7 +92,9 @@ export default function ContactPage() {
       </div>
 
       <form className="contact-form" onSubmit={handleSubmit}>
-        <h2 className="contact-form__title">Get in touch.</h2>
+        <h2 className="contact-form__title">
+          Get in <span className="contact-form__underline">touch.</span>
+        </h2>
 
         <label className="contact-form__label" htmlFor="contact-name">
           Name
@@ -90,7 +121,7 @@ export default function ContactPage() {
 
         <div className="contact-form__footer">
           <button type="submit" className="contact-form__submit">
-            Open in my email app
+            <MailIcon /> Open in my email app
           </button>
           {status && <span className="contact-form__status">{status}</span>}
         </div>

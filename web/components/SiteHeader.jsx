@@ -4,6 +4,7 @@ import { useId, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { NAV_GROUPS, activeNavHref } from "../lib/siteNav";
+import SearchIcon from "./SearchIcon";
 
 // Small line-icon for the "Crosswords" menu item: a plus-shaped grid of
 // rounded cells (evokes a crossword) with a pencil crossing the bottom-right
@@ -39,6 +40,8 @@ function GuessIcon() {
 }
 
 const ICONS = { crossword: CrosswordIcon, guess: GuessIcon };
+
+
 
 function Chevron() {
   return (
@@ -140,7 +143,7 @@ function HeaderSearch({ countries, onNavigate, autoFocus = false }) {
       }}
     >
       <span className="site-header__search-icon" aria-hidden="true">
-        ⌕
+        <SearchIcon />
       </span>
       <input
         type="search"
@@ -188,9 +191,36 @@ function HeaderSearch({ countries, onNavigate, autoFocus = false }) {
   );
 }
 
+// EN/ES switch. Only English exists for now, so ES is shown (per the v2
+// design) but disabled until the Spanish routes ship.
+function LangSwitch({ className = "" }) {
+  return (
+    <div className={`lang-switch ${className}`} role="group" aria-label="Language">
+      <span className="lang-switch__opt is-active" aria-current="true" lang="en">
+        EN
+      </span>
+      <button type="button" className="lang-switch__opt" lang="es" disabled title="Español — muy pronto">
+        ES
+      </button>
+    </div>
+  );
+}
+
 // Site header: wordmark, three dropdown groups (Explore / Compare / Play,
 // defined in lib/siteNav.js) and a country search. Below 960px the groups
 // and search collapse into a ☰ panel.
+// Guía v2 logo: "globe" stays Floral, "ing" takes another palette color.
+// Picked from the path (not Math.random) so server and client agree and
+// each section keeps a stable color.
+const ING_COLORS = ["var(--lima)", "var(--coral)", "var(--aqua)", "var(--maya)", "var(--tomate)", "var(--dorado)"];
+
+function ingColorFor(pathname) {
+  const section = pathname.split("/")[1] || "";
+  let h = 0;
+  for (const ch of section) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return section === "" ? ING_COLORS[0] : ING_COLORS[h % ING_COLORS.length];
+}
+
 export default function SiteHeader({ searchCountries = [] }) {
   const pathname = usePathname() || "/";
   const current = activeNavHref(pathname);
@@ -201,9 +231,12 @@ export default function SiteHeader({ searchCountries = [] }) {
   const closeMobile = () => setOpenOnPath(null);
 
   return (
-    <header className={`site-header${mobileOpen ? " is-menu-open" : ""}`}>
+    <header
+      className={`site-header${mobileOpen ? " is-menu-open" : ""}`}
+      style={{ "--logo-ing": ingColorFor(pathname) }}
+    >
+      <div className="site-header__inner">
       <Link className="site-header__brand" href="/" aria-label="Globeing — home">
-        <span className="logo-mark" aria-hidden="true" />
         <span className="logo-wordmark">
           <span className="logo-wordmark__globe">globe</span>
           <span className="logo-wordmark__ing">ing</span>
@@ -220,7 +253,7 @@ export default function SiteHeader({ searchCountries = [] }) {
                 className={`site-header__trigger${groupActive ? " is-active" : ""}`}
                 aria-haspopup="true"
               >
-                {group.label}
+                {group.headerLabel ?? group.label}
                 <Chevron />
               </button>
               <div className="site-header__dropdown">
@@ -239,6 +272,8 @@ export default function SiteHeader({ searchCountries = [] }) {
         <HeaderSearch countries={searchCountries} />
       </div>
 
+      <LangSwitch className="lang-switch--desktop" />
+
       <button
         type="button"
         className="site-header__burger"
@@ -249,13 +284,15 @@ export default function SiteHeader({ searchCountries = [] }) {
       >
         <span aria-hidden="true">{mobileOpen ? "✕" : "☰"}</span>
       </button>
+      </div>
 
       {mobileOpen && (
         <div className="site-header__mobile" id="site-header-mobile">
           <HeaderSearch countries={searchCountries} onNavigate={closeMobile} />
+          <LangSwitch className="lang-switch--mobile" />
           {NAV_GROUPS.map((group) => (
             <div className="site-header__mobile-group" key={group.id}>
-              <span className="site-header__mobile-title">{group.label}</span>
+              <span className="site-header__mobile-title">{group.headerLabel ?? group.label}</span>
               {group.items.map((item) => (
                 <MenuLink key={item.href} item={item} current={current} onNavigate={closeMobile} />
               ))}

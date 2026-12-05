@@ -2,7 +2,7 @@
 
 import { INDICATORS } from "../lib/indicators";
 import { formatCompareValue } from "../lib/format";
-import { paletteColor } from "../lib/palette";
+import { paletteColor, paletteInk } from "../lib/palette";
 import { MAX_COMPARE } from "../lib/constants";
 
 // The five indicators shown as a quick preview on each slot card — the
@@ -26,14 +26,9 @@ export default function CompareSlots({ selectedCountries, onRemove, onFocusSearc
       {slots.map((country, i) => (
         <div className={"compare-slot" + (country ? " is-filled" : "")} key={country?.iso3 ?? `empty-${i}`}>
           <div className="compare-slot__header">
-            <div className="compare-slot__identity">
-              {country && (
-                <span className="compare-slot__flag" aria-hidden="true">
-                  {country.flag}
-                </span>
-              )}
-              <div className="compare-slot__name">{country ? country.name : `Country ${i + 1}`}</div>
-            </div>
+            <span className="compare-slot__label" style={{ background: paletteColor(i), color: paletteInk(i) }}>
+              Country {i + 1}
+            </span>
             {country && (
               <button
                 type="button"
@@ -45,6 +40,15 @@ export default function CompareSlots({ selectedCountries, onRemove, onFocusSearc
               </button>
             )}
           </div>
+
+          {country && (
+            <div className="compare-slot__identity">
+              <span className="compare-slot__flag" aria-hidden="true">
+                {country.flag}
+              </span>
+              <div className="compare-slot__name">{country.name}</div>
+            </div>
+          )}
 
           {country ? (
             <div className="compare-slot__rows">

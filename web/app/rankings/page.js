@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { INDICATORS } from "../../lib/indicators";
 import { metaForAlpha3 } from "../../lib/countryMeta";
 import { formatCompareValue } from "../../lib/format";
+import SearchIcon from "../../components/SearchIcon";
+import { metricColor } from "../../lib/palette";
 
 // Display order for the continent filter — real continents first, "Other"
 // (Taiwan, Antarctica-type edge cases) last, and only shown if it's
@@ -91,6 +93,7 @@ export default function RankingsPage() {
   return (
     <>
       <div className="app-hero">
+        <span className="eyebrow">Explore</span>
         <h1 className="app-hero__title">Rankings</h1>
         <p className="app-hero__subtitle">
           Pick an indicator and see which countries lead the table — and which ones rank last. Filter by
@@ -171,13 +174,13 @@ export default function RankingsPage() {
 
           <div className="ranking-tables">
             <RankingTable
-              title={`Top 10 — ${indicator.label}`}
+              title={`Top 10 · ${indicator.label}`}
               rows={best10}
               indicator={indicator}
               tone="best"
             />
             <RankingTable
-              title={`Bottom 10 — ${indicator.label}`}
+              title={`Bottom 10 · ${indicator.label}`}
               rows={worst10}
               indicator={indicator}
               tone="worst"
@@ -185,7 +188,7 @@ export default function RankingsPage() {
           </div>
 
           <RankingTable
-            title={`All countries — ${indicator.label}`}
+            title={`All countries · ${indicator.label}`}
             rows={visibleAllRanked}
             indicator={indicator}
             tone="all"
@@ -253,11 +256,31 @@ function RankingTable({ title, rows, indicator, tone, tall, searchValue, onSearc
   return (
     <section className={"ranking-table-card ranking-table-card--" + tone}>
       <div className="ranking-table-card__header">
-        <h2 className="ranking-table-card__title">{title}</h2>
+        <h2 className="ranking-table-card__title">
+          {(tone === "best" || tone === "worst") && (
+            <span
+              className="ranking-table-card__icon"
+              style={{ background: metricColor(indicator.key).fill, color: metricColor(indicator.key).ink }}
+              aria-hidden="true"
+            >
+              <svg viewBox="0 0 24 24" width="20" height="20">
+                <path
+                  d={tone === "best" ? "M12 19 V5 M6 11 L12 5 L18 11" : "M12 5 V19 M6 13 L12 19 L18 13"}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+          )}
+          {title}
+        </h2>
         {hasSearch && (
           <div className="ranking-table-search">
             <span className="ranking-table-search__icon" aria-hidden="true">
-              ⌕
+              <SearchIcon size={18} />
             </span>
             <input
               type="search"

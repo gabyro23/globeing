@@ -1,12 +1,18 @@
-import { Calistoga } from "next/font/google";
+import { Archivo, Calistoga, Caveat } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
+// Guía v2 building blocks + new home page (loaded after globals so it wins ties).
+import "./v2.css";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 import { getHeaderSearchCountries } from "../lib/headerSearchIndex";
 import { SITE_NAME, SITE_URL, DEFAULT_DESCRIPTION, DEFAULT_OG_IMAGE } from "../lib/seo";
 
 const calistoga = Calistoga({ subsets: ["latin"], weight: "400", variable: "--font-calistoga" });
+// Guía de estilos v2: Archivo for the whole UI, Calistoga only for the logo,
+// Caveat only for hand-written annotations.
+const archivo = Archivo({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800", "900"], variable: "--font-archivo" });
+const caveat = Caveat({ subsets: ["latin"], weight: "700", variable: "--font-caveat" });
 
 const ADSENSE_CLIENT = "ca-pub-3926829518790042";
 
@@ -64,7 +70,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`h-full ${calistoga.variable}`}>
+    <html lang="en" className={`h-full ${calistoga.variable} ${archivo.variable} ${caveat.variable}`}>
       <head>
         {/* Google AdSense. Plain <script>, not next/script: AdSense rejects the
             data-nscript attribute next/script adds. Ads only get personalised

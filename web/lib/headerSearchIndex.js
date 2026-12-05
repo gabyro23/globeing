@@ -13,7 +13,7 @@ export function getHeaderSearchCountries() {
     const meta = topoByAlpha3.get(iso3);
     const slug = slugForIso3(iso3);
     if (!meta || !slug) return null;
-    return { name: meta.name, slug, flag: alpha2ToFlagEmoji(meta.alpha2) };
+    return { name: meta.name, slug, iso3, flag: alpha2ToFlagEmoji(meta.alpha2) };
   })
     .filter(Boolean)
     .sort((a, b) => a.name.localeCompare(b.name));

@@ -8,34 +8,39 @@
 // Layout ported from the Unemployment.dc.html reference design.
 
 import { createElement } from "react";
+import { primitiveProps } from "./pictogramIcons";
 
-const PANT = "#1E2A2C";
-const PANT_D = "#0F1719";
-const HAIR = "#24312F";
-const SKIN = "#C8A184";
+const PANT = "#20243A";
+const PANT_D = "#20243A";
+const HAIR = "#20243A";
+const SKIN = "#20243A";
 
 // The project's canonical yellow personita (see Personitas.dc.html /
 // lib/pictogramIcons.js): yellow shirt, dark pants — not a solid-yellow
 // recolor — so "employed" here is the exact same figure used everywhere
 // else, just standing next to the grey "unemployed" one instead of the
 // usual silhouette background.
-const EMPLOYED_COLOR = { shirt: "#E8B93C", shirtD: "#C9971F", pant: PANT, pantD: PANT_D, hair: HAIR, skin: SKIN };
-const EMPLOYED_HIGHLIGHT = "#F0C75A";
+// Guía v2 (Visual comparison · Unemployment): employed people recede in
+// a flat beige; the ones looking for work wear the country's color.
+const BEIGE = "#E0D7CB";
+const EMPLOYED_COLOR = { shirt: BEIGE, shirtD: BEIGE, pant: BEIGE, pantD: BEIGE, hair: BEIGE, skin: BEIGE };
+const EMPLOYED_HIGHLIGHT = BEIGE;
 
+const COUNTRY = "var(--pg-fill, #78DEE4)";
 const IDLE_COLOR = {
-  shirt: "#5F7376",
-  shirtD: "#4A5C5F",
-  pant: "#3A4749",
-  pantD: "#2E393B",
-  hair: "#2C3739",
-  skin: "#7C8B8C",
+  shirt: COUNTRY,
+  shirtD: COUNTRY,
+  pant: PANT,
+  pantD: PANT_D,
+  hair: HAIR,
+  skin: SKIN,
 };
-const IDLE_HIGHLIGHT = "#76898C";
+const IDLE_HIGHLIGHT = COUNTRY;
 
 function buildPoses(c, highlight) {
   return {
     front: [
-      ["ellipse", { cx: 30, cy: 114, rx: 13, ry: 3.6, fill: PANT, opacity: 0.16 }],
+      ["ellipse", { cx: 30, cy: 114, rx: 13, ry: 3.6, fill: PANT, opacity: 0 }],
       ["rect", { x: 17, y: 39, width: 5.4, height: 30, rx: 2.7, fill: c.shirt }],
       ["rect", { x: 37.6, y: 39, width: 5.4, height: 30, rx: 2.7, fill: c.shirtD }],
       ["rect", { x: 24, y: 68, width: 5.6, height: 45, rx: 2.8, fill: c.pant }],
@@ -46,7 +51,7 @@ function buildPoses(c, highlight) {
       ["circle", { cx: 30, cy: 25, r: 9, fill: c.hair }],
     ],
     back: [
-      ["ellipse", { cx: 30, cy: 114, rx: 13, ry: 3.6, fill: PANT, opacity: 0.16 }],
+      ["ellipse", { cx: 30, cy: 114, rx: 13, ry: 3.6, fill: PANT, opacity: 0 }],
       ["rect", { x: 16.6, y: 39, width: 5.4, height: 31, rx: 2.7, fill: c.shirt }],
       ["rect", { x: 38, y: 39, width: 5.4, height: 31, rx: 2.7, fill: c.shirtD }],
       ["rect", { x: 23.4, y: 68, width: 5.8, height: 45, rx: 2.9, fill: c.pant }],
@@ -57,7 +62,7 @@ function buildPoses(c, highlight) {
       ["circle", { cx: 30, cy: 25, r: 9, fill: c.hair }],
     ],
     right: [
-      ["ellipse", { cx: 30, cy: 114, rx: 9, ry: 3.2, fill: PANT, opacity: 0.16 }],
+      ["ellipse", { cx: 30, cy: 114, rx: 9, ry: 3.2, fill: PANT, opacity: 0 }],
       ["rect", { x: 27.6, y: 68, width: 5.4, height: 45, rx: 2.7, fill: c.pantD }],
       ["rect", { x: 30.4, y: 68, width: 5.4, height: 45, rx: 2.7, fill: c.pant }],
       ["rect", { x: 26, y: 36, width: 11, height: 34, rx: 5, fill: c.shirt }],
@@ -68,7 +73,7 @@ function buildPoses(c, highlight) {
       ["rect", { x: 38, y: 23.4, width: 3.4, height: 4.4, rx: 1.7, fill: c.skin }],
     ],
     left: [
-      ["ellipse", { cx: 30, cy: 114, rx: 9, ry: 3.2, fill: PANT, opacity: 0.16 }],
+      ["ellipse", { cx: 30, cy: 114, rx: 9, ry: 3.2, fill: PANT, opacity: 0 }],
       ["rect", { x: 27, y: 68, width: 5.4, height: 45, rx: 2.7, fill: c.pantD }],
       ["rect", { x: 24.2, y: 68, width: 5.4, height: 45, rx: 2.7, fill: c.pant }],
       ["rect", { x: 23, y: 36, width: 11, height: 34, rx: 5, fill: c.shirt }],
@@ -79,7 +84,7 @@ function buildPoses(c, highlight) {
       ["rect", { x: 18.6, y: 23.4, width: 3.4, height: 4.4, rx: 1.7, fill: c.skin }],
     ],
     walk: [
-      ["ellipse", { cx: 30, cy: 114, rx: 15, ry: 3.6, fill: PANT, opacity: 0.16 }],
+      ["ellipse", { cx: 30, cy: 114, rx: 15, ry: 3.6, fill: PANT, opacity: 0 }],
       ["rect", { x: 25, y: 68, width: 5.6, height: 45, rx: 2.8, fill: c.pantD, transform: "rotate(13 27.8 70)" }],
       ["rect", { x: 29.4, y: 68, width: 5.6, height: 45, rx: 2.8, fill: c.pant, transform: "rotate(-14 32.2 70)" }],
       ["rect", { x: 21.4, y: 36, width: 18, height: 34, rx: 6, fill: c.shirt }],
@@ -90,7 +95,7 @@ function buildPoses(c, highlight) {
       ["circle", { cx: 30.4, cy: 25, r: 9, fill: c.hair }],
     ],
     wave: [
-      ["ellipse", { cx: 30, cy: 114, rx: 13, ry: 3.6, fill: PANT, opacity: 0.16 }],
+      ["ellipse", { cx: 30, cy: 114, rx: 13, ry: 3.6, fill: PANT, opacity: 0 }],
       ["rect", { x: 17, y: 39, width: 5.4, height: 30, rx: 2.7, fill: c.shirt }],
       ["rect", { x: 37.6, y: 20, width: 5.4, height: 28, rx: 2.7, fill: c.shirtD, transform: "rotate(18 40.3 46)" }],
       ["rect", { x: 25.4, y: 68, width: 5.6, height: 45, rx: 2.8, fill: c.pant, transform: "rotate(-7 28.2 70)" }],
@@ -108,5 +113,5 @@ export const IDLE_POSES = buildPoses(IDLE_COLOR, IDLE_HIGHLIGHT);
 export const POSE_NAMES = ["front", "back", "right", "left", "walk", "wave"];
 
 export function renderPrimitives(list) {
-  return list.map(([tag, props, text], i) => createElement(tag, { key: i, ...props }, text));
+  return list.map(([tag, props, text], i) => createElement(tag, { key: i, ...primitiveProps(props) }, text));
 }

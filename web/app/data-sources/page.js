@@ -8,12 +8,85 @@ export const metadata = pageMetadata({
   path: "/data-sources",
 });
 
+// Guía v2: one flat pictogram per data source, in a circle of the data's
+// color (Space Indigo on light fills, Floral on ultramar).
+function PopIcon() {
+  return (
+    <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+      <rect x="6" y="18" width="8" height="12" rx="2" fill="#20243A" />
+      <rect x="16" y="10" width="8" height="20" rx="2" fill="#20243A" />
+      <rect x="26" y="4" width="8" height="26" rx="2" fill="#20243A" />
+    </svg>
+  );
+}
+
+function NamesIcon() {
+  return (
+    <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="20" cy="18" r="12" fill="none" stroke="#20243A" strokeWidth="3.5" />
+      <path
+        d="M20 10 V26 M15 14 H23 Q26 14 26 17 Q26 20 20 20 Q14 20 14 23 Q14 26 18 26 H25"
+        fill="none"
+        stroke="#20243A"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function WageIcon() {
+  return (
+    <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+      <rect x="4" y="9" width="32" height="20" rx="4" fill="#20243A" />
+      <circle cx="20" cy="19" r="5" fill="#E9D20D" />
+    </svg>
+  );
+}
+
+function ShapesIcon() {
+  return (
+    <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M8 12 C 10 6, 18 5, 22 8 C 27 6, 33 10, 32 16 C 35 21, 31 28, 25 28 C 21 33, 12 32, 10 27 C 4 25, 4 16, 8 12 Z" fill="#20243A" />
+    </svg>
+  );
+}
+
+function WarIcon() {
+  return (
+    <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+      <rect x="4" y="9" width="32" height="5" rx="2.5" fill="#FFF9F2" />
+      <rect x="10" y="18" width="20" height="5" rx="2.5" fill="#FFF9F2" />
+      <rect x="16" y="27" width="16" height="5" rx="2.5" fill="#FFF9F2" />
+    </svg>
+  );
+}
+
+function EnergyIcon() {
+  return (
+    <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M22 4 L10 22 H19 L16 36 L30 16 H21 Z" fill="#20243A" />
+    </svg>
+  );
+}
+
+function FactsIcon() {
+  return (
+    <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M20 5 L24 15 L35 16 L27 23 L29 34 L20 28 L11 34 L13 23 L5 16 L16 15 Z" fill="#20243A" />
+    </svg>
+  );
+}
+
 // Every category of data used across the site, and exactly where it comes
 // from — linked from the footer so it's never more than one click away
 // from any page. Keep this in sync with lib/countryPageData.js and
 // lib/worldAtlas.js/randomFacts.js whenever a new data source is added.
 const SOURCES = [
   {
+    id: "pop",
+    color: "var(--aqua)",
+    Icon: PopIcon,
     title: "Population, GDP & economic indicators",
     where: "Used on every country page's quick facts, rankings, and the Compare and Rankings tools.",
     body: (
@@ -37,6 +110,9 @@ const SOURCES = [
     ),
   },
   {
+    id: "names",
+    color: "var(--lima)",
+    Icon: NamesIcon,
     title: "Official name, currency & language",
     where: "Used on indexed country pages' quick facts, currency, and FAQ sections.",
     body: (
@@ -62,6 +138,9 @@ const SOURCES = [
     ),
   },
   {
+    id: "wage",
+    color: "var(--dorado)",
+    Icon: WageIcon,
     title: "Minimum wage",
     where: "Used on each country page's quick facts and FAQ.",
     body: (
@@ -92,6 +171,9 @@ const SOURCES = [
     ),
   },
   {
+    id: "shapes",
+    color: "var(--coral)",
+    Icon: ShapesIcon,
     title: "Country shapes & outlines",
     where: "Used for the world map, the silhouette pictograms, Guess the Country, and Fill the Country.",
     body: (
@@ -111,6 +193,9 @@ const SOURCES = [
     ),
   },
   {
+    id: "war",
+    color: "var(--ultramar)",
+    Icon: WarIcon,
     title: "War history",
     where: "Used on the War Timeline page and on each indexed country page's war history section.",
     body: (
@@ -141,6 +226,9 @@ const SOURCES = [
     ),
   },
   {
+    id: "energy",
+    color: "var(--tomate)",
+    Icon: EnergyIcon,
     title: "Energy mix",
     where: "Used on each indexed country page's energy mix section.",
     body: (
@@ -173,6 +261,9 @@ const SOURCES = [
     ),
   },
   {
+    id: "facts",
+    color: "var(--maya)",
+    Icon: FactsIcon,
     title: "Random & daily facts",
     where: "Used on the homepage and the Random Facts page.",
     body: (
@@ -188,26 +279,53 @@ export default function DataSourcesPage() {
   return (
     <>
       <div className="app-hero">
-        <h1 className="app-hero__title">Data sources</h1>
+        <span className="eyebrow">About</span>
+        <h1 className="app-hero__title">
+          Data <span className="marker">sources</span>
+        </h1>
         <p className="app-hero__subtitle">
           Where every number, fact, and shape on Globeing comes from — and how fresh it is.
         </p>
       </div>
 
-      <div className="data-sources">
-        {SOURCES.map((s) => (
-          <section className="data-sources__item" key={s.title}>
-            <h2 className="data-sources__title">{s.title}</h2>
-            <p className="data-sources__where">{s.where}</p>
-            <div className="data-sources__body">{s.body}</div>
-          </section>
-        ))}
+      <div className="data-sources-layout">
+        <div className="data-sources">
+          {SOURCES.map((s) => (
+            <section className="data-sources__item" id={s.id} key={s.title}>
+              <span className="data-sources__icon" style={{ background: s.color }}>
+                <s.Icon />
+              </span>
+              <div className="data-sources__content">
+                <h2 className="data-sources__title">{s.title}</h2>
+                <p className="data-sources__where">
+                  <span className="data-sources__used-on">Used on</span>
+                  {s.where.replace(/^Used on /, "")}
+                </p>
+                <div className="data-sources__body">{s.body}</div>
+              </div>
+            </section>
+          ))}
+        </div>
 
-        <p className="data-sources__footnote">
-          Spotted something that looks wrong or out of date?{" "}
-          <Link href="/contact">Let us know</Link> — we&apos;d rather fix it than leave it.
-        </p>
+        <nav className="page-index" aria-label="On this page">
+          <span className="page-index__title">On this page</span>
+          {SOURCES.map((s) => (
+            <a key={s.id} href={`#${s.id}`} className="page-index__link">
+              <span className="page-index__dot" style={{ background: s.color }} aria-hidden="true" />
+              {s.title}
+            </a>
+          ))}
+        </nav>
       </div>
+
+      <section className="cta-band">
+        <p className="cta-band__text">
+          Spotted something that looks wrong or out of date? We&apos;d rather fix it than leave it.
+        </p>
+        <Link href="/contact" className="btn-pill btn-pill--lima">
+          Let us know →
+        </Link>
+      </section>
     </>
   );
 }

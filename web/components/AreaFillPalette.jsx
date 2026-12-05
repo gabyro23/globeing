@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { formatAreaCompact, formatSharePercent } from "../lib/format";
+import SearchIcon from "./SearchIcon";
 
 // The list of countries you can pour into the container: search, sort,
 // then click a row to add one to the mix. Each click adds that
@@ -29,8 +30,8 @@ export default function AreaFillPalette({ countries, excludeIso3, targetCountry,
       <div className="search-bar">
         <div className="search-bar__box">
           <span className="search-bar__icon" aria-hidden="true">
-            ⌕
-          </span>
+              <SearchIcon size={18} />
+            </span>
           <input
             type="search"
             placeholder="Search a country to pour in... e.g. Spain, Panama"
@@ -54,7 +55,7 @@ export default function AreaFillPalette({ countries, excludeIso3, targetCountry,
 
       <div className="area-fill-palette__toolbar">
         <span className="area-fill-palette__count">
-          {filtered.length} {filtered.length === 1 ? "country" : "countries"}
+          <span className="count-pill">{filtered.length}</span> {filtered.length === 1 ? "country" : "countries"}
         </span>
         <div className="area-fill-sort" role="group" aria-label="Sort countries">
           <button

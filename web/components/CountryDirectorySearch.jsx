@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import SearchIcon from "./SearchIcon";
 
 // Client-side search + the actual continent-grouped grid for the
 // /country hub's directory. The server page (app/country/page.js) still
@@ -34,8 +35,8 @@ export default function CountryDirectorySearch({ continents }) {
       <div className="search-bar country-directory__search">
         <div className="search-bar__box">
           <span className="search-bar__icon" aria-hidden="true">
-            ⌕
-          </span>
+              <SearchIcon size={18} />
+            </span>
           <input
             type="search"
             value={query}

@@ -43,6 +43,7 @@ export default function CountryPictogram({
   extraIndicatorKeys = [],
   metric = "population",
   showStats = true,
+  accent,
 }) {
   const fillGradientId = `pictogram-fill-${country.iso3}-${metric}`;
   const metricValue = metric === "gdp" ? Number(country.gdp_usd) || 0 : Number(country.population) || 0;
@@ -106,7 +107,7 @@ export default function CountryPictogram({
   const iconAlt = metric === "gdp" ? "money bags representing its GDP" : "icons representing its population";
 
   return (
-    <div className="pictogram-column">
+    <div className="pictogram-column" style={accent ? { "--pg-fill": accent } : undefined}>
       <h3 className="pictogram-column__title">
         {country.flag} {country.name}
       </h3>
@@ -158,7 +159,7 @@ export default function CountryPictogram({
             ))}
 
             {/* top face */}
-            <path d={layout.pathD} className="pictogram-silhouette" fill={`url(#${fillGradientId})`} />
+            <path d={layout.pathD} className="pictogram-silhouette" />
 
             <g className="pictogram-icon-layer">
               {layout.points.map(([x, y], i) => (

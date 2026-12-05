@@ -6,6 +6,7 @@ import * as topojson from "topojson-client";
 import topoIds from "../lib/countryTopoIds.json";
 import { readDraggedAlpha3 } from "../lib/dnd";
 import { formatPopulationCompact, formatNumber } from "../lib/format";
+import { paletteColor } from "../lib/palette";
 
 const WORLD_ATLAS_URL =
   "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
@@ -59,7 +60,7 @@ export default function WorldMap({
     const byId = new Map(topoIds.map((c) => [normalizeId(c.id), c]));
     const land = topojson
       .feature(world, world.objects.countries)
-      .features.filter((f) => byId.has(normalizeId(f.id)));
+      .features.filter((f) => byId.has(normalizeId(f.id)) && f.properties?.name !== "Antarctica");
     const countryOf = (feature) => byId.get(normalizeId(feature.id));
     const isMac = typeof navigator !== "undefined" && /mac/i.test(navigator.userAgent);
 
@@ -174,7 +175,11 @@ export default function WorldMap({
       if (alpha3) onDropAlpha3?.(alpha3);
     });
 
-    mapApiRef.current = { countryPaths, countryOf, wrapper };
+    // Name pills for the selected countries (Guía v2: Space Indigo pill
+    // with a short leader line to the country), redrawn on selection.
+    const labelLayer = zoomLayer.append("g").attr("class", "map-view__labels").attr("aria-hidden", "true");
+
+    mapApiRef.current = { countryPaths, countryOf, wrapper, labelLayer, path, land, width };
 
     return () => {
       if (hintTimer) clearTimeout(hintTimer);
@@ -189,6 +194,48 @@ export default function WorldMap({
     if (!api) return;
     api.wrapper.classed("has-selection", selectedAlpha3.size > 0);
     api.countryPaths.classed("is-selected", (d) => selectedAlpha3.has(api.countryOf(d)?.alpha3));
+    // Each selected country takes its slot's color (country 1 aqua, 2
+    // coral, 3 fucsia), same as the slot cards and chips.
+    const order = [...selectedAlpha3];
+    api.countryPaths.style("fill", (d) => {
+      const i = order.indexOf(api.countryOf(d)?.alpha3);
+      return i >= 0 ? paletteColor(i) : null;
+    });
+
+    api.labelLayer.selectAll("*").remove();
+    order.forEach((alpha3, i) => {
+      const feature = api.land.find((f) => api.countryOf(f)?.alpha3 === alpha3);
+      if (!feature) return;
+      const name = api.countryOf(feature).name;
+      const [cx, cy] = api.path.centroid(feature);
+      if (!Number.isFinite(cx)) return;
+      const w = Math.max(56, name.length * 7.4 + 26);
+      const side = cx > api.width * 0.7 ? -1 : 1;
+      const lx = cx + side * (36 + (i % 2) * 10);
+      const ly = cy + (i - 1) * 16 - 6;
+      const g = api.labelLayer.append("g");
+      g.append("line")
+        .attr("x1", cx)
+        .attr("y1", cy)
+        .attr("x2", lx)
+        .attr("y2", ly)
+        .attr("class", "map-view__label-line");
+      g.append("circle").attr("cx", cx).attr("cy", cy).attr("r", 2.6).attr("class", "map-view__label-dot");
+      const x0 = side > 0 ? lx : lx - w;
+      g.append("rect")
+        .attr("x", x0)
+        .attr("y", ly - 11)
+        .attr("width", w)
+        .attr("height", 22)
+        .attr("rx", 11)
+        .attr("class", "map-view__label-pill");
+      g.append("text")
+        .attr("x", x0 + w / 2)
+        .attr("y", ly + 4)
+        .attr("text-anchor", "middle")
+        .attr("class", "map-view__label-text")
+        .text(name);
+    });
   }, [selectedAlpha3, world]);
 
   // Dim the countries that don't pass the active filter

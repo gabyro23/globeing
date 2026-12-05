@@ -79,6 +79,16 @@ export default function FillTheCountryPage() {
   const targetCountry = countriesByIso3.get(targetIso3) || null;
   const targetFeature = featureMap && targetCountry ? featureMap.get(targetCountry.iso3) : null;
 
+  // pouredItems grouped by country, in order of first pour.
+  const pouredGroups = useMemo(() => {
+    const groups = new Map();
+    for (const item of pouredItems) {
+      if (!groups.has(item.iso3)) groups.set(item.iso3, { iso3: item.iso3, ids: [] });
+      groups.get(item.iso3).ids.push(item.id);
+    }
+    return [...groups.values()];
+  }, [pouredItems]);
+
   const emptyContainer = useCallback(() => setPouredItems([]), []);
 
   // Switching containers empties it — the amounts poured in were a share
@@ -124,7 +134,10 @@ export default function FillTheCountryPage() {
   return (
     <>
       <div className="app-hero">
-        <h1 className="app-hero__title">Fill the country</h1>
+        <span className="eyebrow">Compare</span>
+        <h1 className="app-hero__title">
+          <span className="marker">Fill</span> the country
+        </h1>
         <p className="app-hero__subtitle">
           Pick a country as the container, then pour others into it, one by one — each one&apos;s
           real area raises the fill level inside the container&apos;s own outline. Try filling
@@ -178,10 +191,17 @@ export default function FillTheCountryPage() {
                 <div className="area-fill-progress">
                   <div className="area-fill-progress__row">
                     <span className="area-fill-progress__label">
-                      Filled: {Math.round(percent)}% of {targetCountry.name}
+                      <span className="area-fill-progress__percent">
+                        <span className="marker">{Math.round(percent)}%</span>
+                      </span>
+                      <span className="area-fill-progress__of">
+                        <strong>full</strong>
+                        <span>of {targetCountry.name}</span>
+                      </span>
                     </span>
                     <span className="area-fill-progress__value">
-                      {formatAreaCompact(totalPouredArea)} / {formatArea(targetCountry.area_km2)}
+                      <strong>{formatAreaCompact(totalPouredArea)}</strong>
+                      <span>of {formatArea(targetCountry.area_km2)}</span>
                     </span>
                   </div>
                   <div className="area-fill-progress__bar">
@@ -189,6 +209,13 @@ export default function FillTheCountryPage() {
                       className={"area-fill-progress__fill" + (isComplete ? " is-complete" : "")}
                       style={{ width: `${Math.min(percent, 100)}%` }}
                     />
+                  </div>
+                  <div className="area-fill-progress__scale" aria-hidden="true">
+                    <span>0%</span>
+                    <span>25%</span>
+                    <span>50%</span>
+                    <span>75%</span>
+                    <span>100%</span>
                   </div>
                   {isComplete && (
                     <p className="area-fill-progress__note">
@@ -224,29 +251,40 @@ export default function FillTheCountryPage() {
             </div>
 
             <div className="area-fill-panel__section area-fill-panel__section--inside">
-              <h2 className="area-fill-inside-title">Poured in ({pouredItems.length})</h2>
+              <h2 className="area-fill-inside-title">
+                Poured in <span className="count-pill">{pouredGroups.length}</span>
+              </h2>
               {pouredItems.length === 0 ? (
                 <span className="area-fill-inside__empty">
                   Nothing poured in yet — tap a country from the list.
                 </span>
               ) : (
-                pouredItems.map((item) => {
-                  const c = countriesByIso3.get(item.iso3);
+                // Same country poured more than once → one chip with a ×N
+                // count (design), not a duplicate chip. Clicking it takes
+                // out the most recent pour of that country.
+                pouredGroups.map(({ iso3, ids }) => {
+                  const c = countriesByIso3.get(iso3);
                   if (!c) return null;
+                  const times = ids.length;
                   return (
                     <button
-                      key={item.id}
+                      key={iso3}
                       type="button"
                       className="area-fill-inside-chip"
-                      aria-label={`Remove ${c.name} from the container`}
-                      onClick={() => removePoured(item.id)}
+                      aria-label={
+                        times > 1
+                          ? `Remove one ${c.name} from the container (poured ${times} times)`
+                          : `Remove ${c.name} from the container`
+                      }
+                      onClick={() => removePoured(ids[ids.length - 1])}
                     >
                       <span className="area-fill-inside-chip__flag" aria-hidden="true">
                         {c.flag}
                       </span>
                       <span className="area-fill-inside-chip__name">{c.name}</span>
+                      {times > 1 && <span className="area-fill-inside-chip__count">×{times}</span>}
                       <span className="area-fill-inside-chip__area">
-                        {formatAreaCompact(c.area_km2)}
+                        {formatAreaCompact(Number(c.area_km2) * times)}
                       </span>
                       <span className="area-fill-inside-chip__remove" aria-hidden="true">
                         ✕

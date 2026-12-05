@@ -12,6 +12,7 @@ export default function TermsPage() {
   return (
     <>
       <div className="app-hero">
+        <span className="eyebrow">About</span>
         <h1 className="app-hero__title">Terms of Use</h1>
         <p className="app-hero__subtitle">Last updated: September 25, 2026</p>
       </div>

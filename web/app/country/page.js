@@ -53,7 +53,7 @@ export default async function CountryHubPage() {
           <svg
             className="country-outline-bg country-outline-bg--world"
             viewBox={outline.viewBox}
-            preserveAspectRatio="xMaxYMid meet"
+            preserveAspectRatio="xMaxYMin meet"
             focusable="false"
           >
             <path d={outline.pathD} />
@@ -63,6 +63,7 @@ export default async function CountryHubPage() {
 
       <div className="country-intro-wrap__content">
         <div className="app-hero">
+          <span className="eyebrow">Explore</span>
           <h1 className="app-hero__title">Countries</h1>
           <p className="app-hero__subtitle">
             Population, GDP, capital, currency, and facts for every country — organized by continent

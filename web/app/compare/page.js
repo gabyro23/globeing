@@ -1,13 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import WorldMap from "../../components/WorldMap";
 import SearchBar from "../../components/SearchBar";
 import SelectedCountries from "../../components/SelectedCountries";
 import CompareSlots from "../../components/CompareSlots";
 import CompareQuickPicks from "../../components/CompareQuickPicks";
 import CompareResults from "../../components/CompareResults";
-import { paletteColor } from "../../lib/palette";
 import { metaForAlpha3 } from "../../lib/countryMeta";
 import { MAX_COMPARE } from "../../lib/constants";
 
@@ -140,15 +139,15 @@ export default function ComparePage() {
         </div>
 
         <header className="compare-results-screen__header">
-          <h1>{selectedCountries.map((c) => c.name).join(" vs ")}</h1>
-          <div className="compare-results-screen__chips">
+          <span className="eyebrow">Compare</span>
+          <h1>
             {selectedCountries.map((c, i) => (
-              <div className="compare-results-chip" key={c.iso3}>
-                <span className="compare-chip__dot" style={{ background: paletteColor(i) }} aria-hidden="true" />
+              <Fragment key={c.iso3}>
+                {i > 0 && <span className="compare-results-screen__vs"> vs </span>}
                 {c.name}
-              </div>
+              </Fragment>
             ))}
-          </div>
+          </h1>
         </header>
 
         <div className="compare-results-screen__body">
@@ -161,13 +160,18 @@ export default function ComparePage() {
   return (
     <div className="compare-select-screen">
       <div className="app-hero">
-        <h1 className="app-hero__title">Compare up to {MAX_COMPARE} countries</h1>
+        <span className="eyebrow">Compare</span>
+        <h1 className="app-hero__title">
+          Compare up to <span className="marker">{MAX_COMPARE} countries</span>
+        </h1>
         <p className="app-hero__subtitle">
           Select a country or search for the name. Pick two or three countries to see visual
           comparisons and graphics.
         </p>
         {countries.length > 0 && (
-          <span className="app-hero__stat">{countries.length} countries · public data</span>
+          <span className="app-hero__stat">
+            <span className="count-pill">{countries.length}</span> countries · public data
+          </span>
         )}
       </div>
 
@@ -213,8 +217,21 @@ export default function ComparePage() {
           </div>
 
           <div className="compare-section-heading">
-            <h2>Choose from the map</h2>
-            <p>Click the country and add it to the comparison graphics.</p>
+            <h2 className="compare-section-heading__hand">
+              …or choose from the map
+              <svg viewBox="0 0 100 60" width="96" height="58" aria-hidden="true">
+                <path
+                  className="draw"
+                  d="M4 18 C 40 2, 78 10, 86 46"
+                  fill="none"
+                  stroke="#20243A"
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                />
+                <path d="M74 38 L86 50 L94 34" fill="none" stroke="#20243A" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </h2>
+            <p>Click a country to add it to the comparison.</p>
           </div>
 
           <section className="map-section">

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import CountryList from "./CountryList";
+import SearchIcon from "./SearchIcon";
 
 // Single search bar (replaces the old filter panel): the results list is a
 // dropdown that only appears while there's text typed in.
@@ -30,8 +31,8 @@ export default function SearchBar({ countries, selectedAlpha3, onToggle, search,
     <div className="search-bar">
       <div className="search-bar__box">
         <span className="search-bar__icon" aria-hidden="true">
-          ⌕
-        </span>
+              <SearchIcon size={18} />
+            </span>
         <input
           id="global-search"
           type="search"

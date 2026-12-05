@@ -5,6 +5,7 @@ import Link from "next/link";
 import { factDateLabel } from "../lib/dailyFact";
 import { flagForCountryName } from "../lib/randomFactFlags";
 import { factCountryMeta } from "../lib/randomFactMeta";
+import SearchIcon from "./SearchIcon";
 
 // Continents in a fixed, sensible order — only the ones actually present
 // in the archive get a chip (same "only show what's in the data" approach
@@ -91,7 +92,7 @@ export default function FactArchive({ archive }) {
         <div className="fact-archive__header-controls">
           <div className="fact-archive__search">
             <span className="fact-archive__search-icon" aria-hidden="true">
-              ⌕
+              <SearchIcon size={18} />
             </span>
             <input
               type="search"

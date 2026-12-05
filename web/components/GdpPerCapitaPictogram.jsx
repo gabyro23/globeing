@@ -11,15 +11,17 @@ import { formatIndicatorValue } from "../lib/format";
 // silhouette vs. this GDP-per-capita figure). Same shape as POSES.front —
 // only the shirt color changes — with the pants/skin/hair tones duplicated
 // from lib/pictogramIcons.js so the shared file stays untouched.
-const GREEN = "#5C9C6C";
-const GREEN_D = "#417348";
-const PANT = "#1E2A2C";
-const PANT_D = "#0F1719";
-const HAIR = "#24312F";
-const SKIN = "#C8A184";
+// Guía v2: same flat personita everywhere (ultramar shirt, Space Indigo
+// legs/head); the bags carry the country's color instead.
+const GREEN = "#261993";
+const GREEN_D = "#261993";
+const PANT = "#20243A";
+const PANT_D = "#20243A";
+const HAIR = "#20243A";
+const SKIN = "#20243A";
 
 const GREEN_PERSON = [
-  ["ellipse", { cx: 30, cy: 114, rx: 13, ry: 3.6, fill: PANT, opacity: 0.16 }],
+  ["ellipse", { cx: 30, cy: 114, rx: 13, ry: 3.6, fill: PANT, opacity: 0 }],
   ["rect", { x: 17, y: 39, width: 5.4, height: 30, rx: 2.7, fill: GREEN }],
   ["rect", { x: 37.6, y: 39, width: 5.4, height: 30, rx: 2.7, fill: GREEN_D }],
   ["rect", { x: 24, y: 68, width: 5.6, height: 45, rx: 2.8, fill: PANT }],
@@ -79,7 +81,7 @@ function stackedBagGrid(count) {
 // canvas, so the title-to-figure gap reads the same as the other views
 // instead of leaving a big empty gap above a much shorter figure. Used by
 // CompareModal when the "GDP per capita" indicator is selected.
-export default function GdpPerCapitaPictogram({ country, iconValue, canvasHeight }) {
+export default function GdpPerCapitaPictogram({ country, iconValue, canvasHeight, accent }) {
   const gdpPerCapita = Number(country.gdp_per_capita_usd) || 0;
   const bagCount = useMemo(
     () => iconCountForValue(gdpPerCapita, iconValue),
@@ -88,7 +90,7 @@ export default function GdpPerCapitaPictogram({ country, iconValue, canvasHeight
   const bagGrid = useMemo(() => stackedBagGrid(bagCount), [bagCount]);
 
   return (
-    <div className="pictogram-column">
+    <div className="pictogram-column" style={accent ? { "--pg-fill": accent } : undefined}>
       <h3 className="pictogram-column__title">
         {country.flag} {country.name}
       </h3>
