@@ -1,4 +1,4 @@
-import { getAccumulatedFacts, factDateLabel } from "../../lib/dailyFact";
+import { getAccumulatedFacts } from "../../lib/dailyFact";
 import { factCountryMeta } from "../../lib/randomFactMeta";
 import { pageMetadata } from "../../lib/seo";
 import FactArchive from "../../components/FactArchive";
@@ -21,11 +21,8 @@ export const metadata = pageMetadata({
 // own client components — see components/RandomFactHero.jsx and
 // components/FactArchive.jsx — everything else here stays server-rendered.
 //
-// The title + hero card + stats box all sit on their own full-bleed dark
-// band (.random-facts-band) instead of the shared .app-hero — this is
-// hero variant C from "Estructura de páginas" (a page building its own
-// container because it needs something other pages don't), so the usual
-// .app-hero title/subtitle classes aren't reused here.
+// Guía v2: the shared .app-hero on Floral, then the ultramar fact card
+// (with its aqua/coral deck behind it) beside the "This year" stats.
 export default function RandomFactsPage() {
   const facts = getAccumulatedFacts();
   const [, ...archive] = facts;
@@ -36,44 +33,40 @@ export default function RandomFactsPage() {
 
   return (
     <>
-      <div className="random-facts-band">
-        <div className="random-facts-band__inner">
-          <div className="random-facts-band__title-row">
-            <h1 className="random-facts-band__title">Random Facts</h1>
-            <span className="random-facts-band__eyebrow">Today · {factDateLabel(facts[0].day)}</span>
-          </div>
-          <p className="random-facts-band__subtitle">
-            A new fact about the world appears every day and builds into this archive. Flip through the
-            deck to browse them, and open the one that catches your eye to see the country.
-          </p>
-
-          <div className="random-facts-top">
-            <RandomFactHero facts={facts} />
-
-            <aside className="random-facts-stats">
-              <div className="random-facts-stats__label">This year</div>
-              <div className="random-facts-stats__headline">
-                <span className="random-facts-stats__number">{facts.length}</span>
-                <span className="random-facts-stats__unit">fact{facts.length === 1 ? "" : "s"} published</span>
-              </div>
-              <div className="random-facts-stats__row">
-                <div className="random-facts-stats__item">
-                  <div className="random-facts-stats__count">{countryCount}</div>
-                  <div className="random-facts-stats__sub">countries</div>
-                </div>
-                <div className="random-facts-stats__item">
-                  <div className="random-facts-stats__count">{continentCount}</div>
-                  <div className="random-facts-stats__sub">continents</div>
-                </div>
-                <div className="random-facts-stats__item">
-                  <div className="random-facts-stats__count">{categoryCount}</div>
-                  <div className="random-facts-stats__sub">categories</div>
-                </div>
-              </div>
-            </aside>
-          </div>
-        </div>
+      <div className="app-hero">
+        <span className="eyebrow">Explore</span>
+        <h1 className="app-hero__title">
+          Random <span className="marker">Facts</span>
+        </h1>
+        <p className="app-hero__subtitle">
+          A new fact about the world appears every day and builds into this archive. Flip through the
+          deck to browse them, and open the one that catches your eye to see the country.
+        </p>
       </div>
+
+      <section className="rf-top">
+        <RandomFactHero facts={facts} />
+
+        <aside className="rf-stats">
+          <span className="rf-stats__label">This year</span>
+          <div className="rf-stats__headline">
+            <span className="rf-stats__number">{facts.length}</span>
+            <span className="rf-stats__unit">fact{facts.length === 1 ? "" : "s"} published</span>
+          </div>
+          <div className="rf-stats__row">
+            {[
+              [countryCount, "countries"],
+              [continentCount, "continents"],
+              [categoryCount, "categories"],
+            ].map(([n, label]) => (
+              <div className="rf-stats__item" key={label}>
+                <span className="rf-stats__count">{n}</span>
+                <span className="rf-stats__sub">{label}</span>
+              </div>
+            ))}
+          </div>
+        </aside>
+      </section>
 
       {archive.length > 0 && <FactArchive archive={archive} />}
     </>

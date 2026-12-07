@@ -5,43 +5,13 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { NAV_GROUPS, activeNavHref } from "../lib/siteNav";
 import SearchIcon from "./SearchIcon";
+import { GuessCountryIcon, CrosswordGameIcon, GeoConnectionsIcon } from "./GameIcons";
 
-// Small line-icon for the "Crosswords" menu item: a plus-shaped grid of
-// rounded cells (evokes a crossword) with a pencil crossing the bottom-right
-// corner, in the site's teal/deep-teal/sand palette.
-function CrosswordIcon() {
-  return (
-    <svg viewBox="0 0 36 36" width="20" height="20" aria-hidden="true">
-      <rect x="10" y="10" width="6" height="6" rx="2" fill="var(--accent-deep)" />
-      <rect x="10" y="3" width="6" height="6" rx="2" fill="var(--accent-deep)" opacity="0.85" />
-      <rect x="3" y="10" width="6" height="6" rx="2" fill="var(--accent-deep)" opacity="0.85" />
-      <rect x="17" y="10" width="6" height="6" rx="2" fill="var(--accent)" opacity="0.85" />
-      <rect x="10" y="17" width="6" height="6" rx="2" fill="var(--accent)" opacity="0.85" />
-      <g transform="rotate(-40 24 21)">
-        <rect x="14" y="19" width="20" height="4.2" rx="1.6" fill="var(--accent-deep)" />
-        <rect x="14" y="19" width="5" height="4.2" rx="1.6" fill="var(--sand)" />
-        <path d="M34 19 L38.5 21.1 L34 23.2 Z" fill="var(--accent)" />
-      </g>
-    </svg>
-  );
-}
-
-// Small icon for the "Guess the country" menu item: a country-shaped
-// silhouette (a jagged coastline blob), in the site's deep-teal accent.
-function GuessIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-      <path
-        d="M4.5 13.6 L5.6 9.4 L8.4 7.6 L7.3 4.6 L11 3.4 L13 6.2 L16.8 5 L19.6 7.8 L17.6 10.6 L19.8 13.4 L15.8 17.6 L12.2 15.6 L9.2 18.6 L6.2 17.4 Z"
-        fill="var(--accent-deep)"
-      />
-    </svg>
-  );
-}
-
-const ICONS = { crossword: CrosswordIcon, guess: GuessIcon };
-
-
+// Each game's single shared icon (see components/GameIcons.jsx), shown
+// small (20px) in this menu — the same marks used at full size on the
+// homepage/games-hub cards, so each game reads as one visual mark
+// everywhere instead of a different icon per place.
+const ICONS = { crossword: CrosswordGameIcon, guess: GuessCountryIcon, connections: GeoConnectionsIcon };
 
 function Chevron() {
   return (
@@ -71,7 +41,7 @@ function MenuLink({ item, current, onNavigate }) {
     >
       {Icon && (
         <span className={`playmenu-icon playmenu-icon--${item.icon}`}>
-          <Icon />
+          <Icon size={20} />
         </span>
       )}
       <span className="site-header__menu-text">
@@ -245,17 +215,29 @@ export default function SiteHeader({ searchCountries = [] }) {
 
       <nav className="site-header__nav" aria-label="Main navigation">
         {NAV_GROUPS.map((group) => {
-          const groupActive = group.items.some((i) => i.href === current);
+          const groupActive = group.items.some((i) => i.href === current) || group.headerHref === current;
           return (
             <div className="site-header__group" key={group.id}>
-              <button
-                type="button"
-                className={`site-header__trigger${groupActive ? " is-active" : ""}`}
-                aria-haspopup="true"
-              >
-                {group.headerLabel ?? group.label}
-                <Chevron />
-              </button>
+              {group.headerHref ? (
+                <Link
+                  href={group.headerHref}
+                  className={`site-header__trigger${groupActive ? " is-active" : ""}`}
+                  aria-haspopup="true"
+                  onClick={blurActive}
+                >
+                  {group.headerLabel ?? group.label}
+                  <Chevron />
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  className={`site-header__trigger${groupActive ? " is-active" : ""}`}
+                  aria-haspopup="true"
+                >
+                  {group.headerLabel ?? group.label}
+                  <Chevron />
+                </button>
+              )}
               <div className="site-header__dropdown">
                 <div className="site-header__dropdown-panel">
                   {group.items.map((item) => (
@@ -292,7 +274,17 @@ export default function SiteHeader({ searchCountries = [] }) {
           <LangSwitch className="lang-switch--mobile" />
           {NAV_GROUPS.map((group) => (
             <div className="site-header__mobile-group" key={group.id}>
-              <span className="site-header__mobile-title">{group.headerLabel ?? group.label}</span>
+              {group.headerHref ? (
+                <Link
+                  href={group.headerHref}
+                  className="site-header__mobile-title site-header__mobile-title--link"
+                  onClick={closeMobile}
+                >
+                  {group.headerLabel ?? group.label}
+                </Link>
+              ) : (
+                <span className="site-header__mobile-title">{group.headerLabel ?? group.label}</span>
+              )}
               {group.items.map((item) => (
                 <MenuLink key={item.href} item={item} current={current} onNavigate={closeMobile} />
               ))}

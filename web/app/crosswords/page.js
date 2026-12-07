@@ -4,7 +4,7 @@ import { pageMetadata } from "../../lib/seo";
 export const metadata = pageMetadata({
   title: "Geopolitics Crosswords",
   description:
-    "Five geopolitics crossword boards covering capitals, currencies, international organizations, geography, and world trivia.",
+    "A new mixed-theme crossword every day — capitals, currencies, international organizations, geography, and world trivia, all in one grid.",
   path: "/crosswords",
 });
 

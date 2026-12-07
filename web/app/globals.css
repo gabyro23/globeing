@@ -462,6 +462,15 @@ main {
     text-transform: uppercase;
     color: var(--fucsia);
   }
+
+  .site-header__mobile-title--link {
+    text-decoration: none;
+  }
+
+  .site-header__mobile-title--link:hover,
+  .site-header__mobile-title--link:focus-visible {
+    text-decoration: underline;
+  }
 }
 
 .playmenu-icon {
@@ -480,6 +489,10 @@ main {
 
 .playmenu-icon--guess {
   background: var(--coral);
+}
+
+.playmenu-icon--connections {
+  background: var(--maya);
 }
 
 /* --- Hero --- */
@@ -2524,66 +2537,6 @@ path.country.is-dimmed {
   margin-top: 2px;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
-}
-
-/* --- Puzzle tabs --- */
-.crossword-tabs {
-  display: flex;
-  gap: 10px;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  margin-bottom: 22px;
-  padding-top: 4px;
-  padding-bottom: 4px;
-}
-
-.crossword-tab {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 11px 18px;
-  border-radius: var(--radius);
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  transition: transform 0.15s, background 0.15s;
-  border: 2px solid var(--border);
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: 0 3px 0 rgba(32, 36, 58, 0.1);
-  white-space: nowrap;
-  flex: 0 0 auto;
-}
-
-.crossword-tab:hover {
-  transform: translateY(-2px);
-}
-
-.crossword-tab.is-active {
-  border-color: var(--accent-deep);
-  background: var(--accent);
-  color: var(--accent-ink);
-  box-shadow: 0 3px 0 var(--accent-deep);
-}
-
-.crossword-tab__num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  font-size: 12px;
-  font-weight: 800;
-  background: var(--divider);
-  color: var(--muted);
-}
-
-.crossword-tab.is-active .crossword-tab__num {
-  background: rgba(255, 255, 255, 0.22);
-  color: var(--accent-ink);
 }
 
 /* --- Layout: board + clues --- */
@@ -6573,5 +6526,236 @@ path.country.is-dimmed {
   /* Only the year fits above the chart at this width. */
   .wt-chart__event-label span {
     display: none;
+  }
+}
+
+/* ============================================================
+   Connections — geography grouping game (Guía v2)
+   Reuses .crossword-hero / .crossword-stats / .btn-pill / .eyebrow /
+   .app-hero__title as-is. Only the board itself (tile grid, solved
+   category bands, fact card) is new here.
+   ============================================================ */
+.connections-game {
+  padding: 28px clamp(16px, 4vw, 40px) 56px;
+}
+
+.connections-board {
+  max-width: 720px;
+  margin: 0 auto;
+  background: var(--surface);
+  border-radius: 28px;
+  padding: 28px clamp(18px, 3vw, 32px) 32px;
+}
+
+.connections-bands {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.connections-band {
+  border-radius: 20px;
+  padding: 16px 20px;
+  color: var(--space-indigo);
+}
+
+.connections-band--yellow {
+  background: var(--dorado);
+}
+
+.connections-band--green {
+  background: var(--lima);
+}
+
+.connections-band--blue {
+  background: var(--maya);
+}
+
+.connections-band--purple {
+  background: var(--ultramar);
+  color: var(--floral);
+}
+
+.connections-band.is-revealed {
+  outline: 2px dashed rgba(32, 36, 58, 0.35);
+  outline-offset: -2px;
+}
+
+.connections-band__title {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.connections-band__members {
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.connections-band__fact {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.35);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.connections-band--purple .connections-band__fact {
+  background: rgba(255, 249, 242, 0.14);
+}
+
+.connections-band__fact-label {
+  font-weight: 800;
+}
+
+.connections-band__fact-link {
+  font-weight: 700;
+  text-decoration: underline;
+  color: inherit;
+  white-space: nowrap;
+}
+
+.connections-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+@keyframes connections-shake {
+  10%,
+  90% {
+    transform: translateX(-1px);
+  }
+  20%,
+  80% {
+    transform: translateX(2px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-4px);
+  }
+  40%,
+  60% {
+    transform: translateX(4px);
+  }
+}
+
+.connections-grid.is-shaking .connections-tile.is-selected {
+  animation: connections-shake 0.4s;
+}
+
+.connections-tile {
+  position: relative;
+  min-height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 10px 8px;
+  border-radius: 16px;
+  border: 2px solid transparent;
+  background: var(--bg);
+  color: var(--space-indigo);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, transform 0.12s;
+}
+
+/* Hint reveal: a small dot in the exact color its true category band
+   will use once solved (Guía de estilos v2 tokens) — a nudge toward
+   sorting by color without giving away the category name. */
+.connections-tile__hint-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px rgba(32, 36, 58, 0.25);
+}
+
+.connections-tile__hint-dot--yellow {
+  background: var(--dorado);
+}
+
+.connections-tile__hint-dot--green {
+  background: var(--lima);
+}
+
+.connections-tile__hint-dot--blue {
+  background: var(--maya);
+}
+
+.connections-tile__hint-dot--purple {
+  background: var(--ultramar);
+}
+
+.connections-tile:hover {
+  border-color: var(--border-strong);
+}
+
+.connections-tile.is-selected {
+  background: var(--lima);
+  border-color: var(--ultramar);
+  color: var(--ultramar);
+  transform: translateY(-2px);
+}
+
+.connections-message {
+  min-height: 26px;
+  margin-top: 14px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.connections-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.connections-end {
+  text-align: center;
+  padding: 24px 12px 8px;
+}
+
+.connections-end__headline {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.connections-end__copy {
+  margin: 8px 0 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.connections-end__actions {
+  margin-top: 18px;
+  display: flex;
+  justify-content: center;
+}
+
+@media (max-width: 560px) {
+  .connections-grid {
+    gap: 8px;
+  }
+
+  .connections-tile {
+    min-height: 72px;
+    font-size: 13px;
+    padding: 8px 6px;
   }
 }

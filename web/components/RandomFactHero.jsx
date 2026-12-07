@@ -6,6 +6,7 @@ import { factDateLabel } from "../lib/dailyFact";
 import { flagForCountryName } from "../lib/randomFactFlags";
 import { factCountryMeta } from "../lib/randomFactMeta";
 import ShareButton from "./ShareButton";
+import { categoryColor, categoryInk } from "../lib/factCategoryColors";
 
 // The "today's fact" hero card: browse day by day with the arrows, jump to
 // a random one, or open the full country page. `facts` is the whole
@@ -32,96 +33,90 @@ export default function RandomFactHero({ facts }) {
     setIndex(next);
   }
 
+  const shortDate = new Date(new Date().getFullYear(), 0, fact.day).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+  });
+
   return (
-    <div className="random-fact-hero">
-      <div className="random-fact-hero__stack">
-      <div className="random-fact-hero__stack-layer random-fact-hero__stack-layer--1" aria-hidden="true" />
-      <div className="random-fact-hero__stack-layer random-fact-hero__stack-layer--2" aria-hidden="true" />
-      <div className="random-fact-hero__card">
-        <div className="random-fact-hero__top">
-          <span className="random-fact-hero__category">{fact.category}</span>
-          <span className="random-fact-hero__position">
-            {isToday ? "Today" : factDateLabel(fact.day)} · {index + 1} / {facts.length}
-          </span>
-        </div>
-
-        <div className="random-fact-hero__body">
-          <div className="random-fact-hero__main">
-            <p className="random-fact-hero__text">{fact.fact}</p>
-            <div className="random-fact-hero__meta">
-              <span className="random-fact-hero__country">{fact.country}</span>
-              {meta.region && (
-                <>
-                  <span className="random-fact-hero__dot" aria-hidden="true" />
-                  <span className="random-fact-hero__continent">{meta.region}</span>
-                </>
-              )}
-              <span className="random-fact-hero__dot" aria-hidden="true" />
-              <a
-                className="random-fact-hero__source"
-                href={fact.source.url}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Source: {fact.source.name}
-              </a>
-            </div>
+    <div className="rf-hero">
+      <div className="rf-deck">
+        <div className="rf-deck__layer rf-deck__layer--back" aria-hidden="true" />
+        <div className="rf-deck__layer rf-deck__layer--mid" aria-hidden="true" />
+        <article className="rf-card">
+          <div className="rf-card__top">
+            <span
+              className="rf-card__tag"
+              style={{ background: categoryColor(fact.category), color: categoryInk(fact.category) }}
+            >
+              {fact.category}
+            </span>
+            <span className="rf-card__date">
+              {isToday ? `Today · ${shortDate}` : factDateLabel(fact.day)}
+            </span>
           </div>
-          {flag && (
-            <div className="random-fact-hero__flag" aria-hidden="true">
-              {flag}
-            </div>
-          )}
-        </div>
 
-        <div className="random-fact-hero__footer">
-          {meta.href ? (
-            <Link href={meta.href} className="btn-primary random-fact-hero__view">
-              View {fact.country} →
-            </Link>
-          ) : (
-            <span className="random-fact-hero__country-plain">{fact.country}</span>
-          )}
-          {meta.compareHref && (
-            <Link href={meta.compareHref} className="btn-secondary">
-              Compare {fact.country}
-            </Link>
-          )}
-          <button type="button" className="btn-text" onClick={goRandom}>
-            ↺ Another random one
-          </button>
-          <div className="random-fact-hero__spacer" />
-          <ShareButton
-            path="/random-facts"
-            title={`Random fact — ${fact.country}`}
-            text={`Did you know? ${fact.fact} — ${flag} ${fact.country}`}
-            label="Share"
-            className="share-button share-button--labeled random-fact-hero__share"
-          />
-        </div>
-      </div>
+          <div className="rf-card__body">
+            <p className="rf-card__text">{fact.fact}</p>
+            {flag && (
+              <span className="rf-card__flag" aria-hidden="true">
+                {flag}
+              </span>
+            )}
+          </div>
+
+          <div className="rf-card__meta">
+            <span className="rf-card__country">{fact.country}</span>
+            {meta.region && <span>{meta.region}</span>}
+            <span>
+              Source:{" "}
+              <a href={fact.source.url} target="_blank" rel="noreferrer">
+                {fact.source.name}
+              </a>
+            </span>
+          </div>
+
+          <div className="rf-card__actions">
+            {meta.href && (
+              <Link href={meta.href} className="rf-btn rf-btn--lima">
+                View {fact.country} →
+              </Link>
+            )}
+            {meta.compareHref && (
+              <Link href={meta.compareHref} className="rf-btn rf-btn--outline">
+                Compare {fact.country}
+              </Link>
+            )}
+            <button type="button" className="rf-btn rf-btn--text" onClick={goRandom}>
+              ↺ Another random one
+            </button>
+            <ShareButton
+              path="/random-facts"
+              title={`Random fact — ${fact.country}`}
+              text={`Did you know? ${fact.fact} — ${flag} ${fact.country}`}
+              className="share-button share-button--icon rf-card__share"
+            />
+          </div>
+        </article>
       </div>
 
-      <div className="random-fact-hero__nav">
-        <button
-          type="button"
-          className="random-fact-hero__arrow"
-          onClick={goPrev}
-          disabled={index === 0}
-          aria-label="Newer fact"
-        >
+      <div className="rf-nav">
+        <button type="button" className="rf-nav__arrow" onClick={goPrev} disabled={index === 0} aria-label="Newer fact">
           ←
         </button>
+        <span className="rf-nav__pos">
+          {index + 1} / {facts.length}
+        </span>
         <button
           type="button"
-          className="random-fact-hero__arrow"
+          className="rf-nav__arrow"
           onClick={goNext}
           disabled={index === facts.length - 1}
           aria-label="Older fact"
         >
           →
         </button>
-        <span className="random-fact-hero__hint">Use the arrows to browse the archive</span>
+        <span className="rf-nav__hint">use the arrows to browse the archive</span>
       </div>
     </div>
   );

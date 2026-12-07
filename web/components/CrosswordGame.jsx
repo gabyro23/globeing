@@ -1,9 +1,22 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { CROSSWORD_PUZZLES, CROSSWORD_CONFETTI_COLORS } from "../lib/crosswordPuzzles";
-import { buildCrosswordGrid, cellsOfWord, isWordSolved, activeWordFor, defaultActiveWord } from "../lib/crosswordEngine";
+import {
+  buildCrosswordGrid,
+  cellsOfWord,
+  isWordSolved,
+  activeWordFor,
+  defaultActiveWord,
+  getTodaysCrossword,
+  getCrosswordForNumber,
+  dateForCrosswordNumber,
+  loadCrosswordProgress,
+  saveCrosswordProgress,
+} from "../lib/crosswordEngine";
 import ShareButton from "./ShareButton";
+import { formatPuzzleDate } from "../lib/format";
 
 const LETTER_PATTERN = /[^A-ZÑÁÉÍÓÚ]/g;
 
@@ -22,35 +35,46 @@ const CROSSWORD_MISTAKE_PENALTY = 10;
 const CROSSWORD_HINT_PENALTY = 25;
 const CROSSWORD_CHECK_PENALTY = 5;
 
-function initialPuzzleState(puzzle) {
+function initialPuzzleState(puzzle, number) {
+  const saved = loadCrosswordProgress(number);
   const first = defaultActiveWord(puzzle.words);
   return {
-    letters: {},
-    active: { r: first.row, c: first.col, dir: first.dir },
-    checked: false,
-    seconds: 0,
-    started: false,
-    score: CROSSWORD_START_SCORE,
+    letters: (saved && saved.letters) || {},
+    active: (saved && saved.active) || { r: first.row, c: first.col, dir: first.dir },
+    checked: (saved && saved.checked) || false,
+    seconds: (saved && saved.seconds) || 0,
+    started: (saved && saved.started) || false,
+    score: saved && typeof saved.score === "number" ? saved.score : CROSSWORD_START_SCORE,
   };
 }
 
-// Five themed crossword boards (capitals, currencies, orgs, physical
-// geography, country trivia). Ported from a standalone design prototype
-// into the site's component/CSS-variable system — same board logic and
-// playful "board game" feel (3D buttons, confetti burst, wobbly solved
-// cells), re-themed to the Globeing palette.
-export default function CrosswordGame() {
-  const puzzles = useMemo(
-    () => CROSSWORD_PUZZLES.map((p) => ({ ...p, grid: buildCrosswordGrid(p.words) })),
-    []
+// One mixed-theme board a day (capitals, currencies, orgs, physical
+// geography and country trivia all interlocking in the same grid),
+// picked deterministically from CROSSWORD_PUZZLES by date — same board
+// logic and playful "board game" feel (3D buttons, confetti burst,
+// wobbly solved cells) as before, now rotating daily instead of being
+// picked from tabs.
+// `numberProp` optionally pins the board to a specific past puzzle
+// number (used by the /crosswords/[number] archive route) instead of
+// always showing today's — everything else (grid, persistence, score)
+// works the same either way since it's all keyed by puzzle number.
+export default function CrosswordGame({ number: numberProp } = {}) {
+  const isArchive = Boolean(numberProp);
+  const { number, rawPuzzle } = useMemo(() => {
+    if (isArchive) {
+      return { number: numberProp, rawPuzzle: getCrosswordForNumber(numberProp, CROSSWORD_PUZZLES) };
+    }
+    const today = getTodaysCrossword(CROSSWORD_PUZZLES);
+    return { number: today.number, rawPuzzle: today.puzzle };
+  }, [isArchive, numberProp]);
+  const dateLabel = useMemo(
+    () => formatPuzzleDate(isArchive ? dateForCrosswordNumber(numberProp) : new Date()),
+    [isArchive, numberProp]
   );
-  const [current, setCurrent] = useState(0);
-  const [puzzleStates, setPuzzleStates] = useState(() => puzzles.map(initialPuzzleState));
+  const puzzle = useMemo(() => ({ ...rawPuzzle, grid: buildCrosswordGrid(rawPuzzle.words) }), [rawPuzzle]);
+  const [state, setState] = useState(() => initialPuzzleState(puzzle, number));
   const [toast, setToast] = useState(null); // { id, text }
   const cellRefs = useRef({});
-
-  const puzzle = puzzles[current];
-  const state = puzzleStates[current];
   const activeWord = activeWordFor(puzzle.grid, puzzle.words, state.active);
   const locked = !state.started;
 
@@ -81,22 +105,15 @@ export default function CrosswordGame() {
       el.focus();
       el.select?.();
     }
-  }, [current, state.active.r, state.active.c, locked]);
+  }, [state.active.r, state.active.c, locked]);
 
-  // One shared clock, ticking whichever puzzle is currently open and
-  // started (each board keeps its own elapsed time independently). The
-  // clock only runs once the player presses Start.
+  // One clock, ticking the board once the player presses Start.
   useEffect(() => {
     const id = setInterval(() => {
-      setPuzzleStates((prev) => {
-        if (!prev[current].started) return prev;
-        const next = prev.slice();
-        next[current] = { ...next[current], seconds: next[current].seconds + 1 };
-        return next;
-      });
+      setState((prev) => (prev.started ? { ...prev, seconds: prev.seconds + 1 } : prev));
     }, 1000);
     return () => clearInterval(id);
-  }, [current]);
+  }, []);
 
   // Auto-dismiss the celebration toast + confetti.
   useEffect(() => {
@@ -105,12 +122,14 @@ export default function CrosswordGame() {
     return () => clearTimeout(t);
   }, [toast]);
 
+  // Keep today's progress so a reload (or coming back tomorrow to
+  // finish) picks up where the player left off.
+  useEffect(() => {
+    saveCrosswordProgress(number, state);
+  }, [number, state]);
+
   function updateCurrent(updater) {
-    setPuzzleStates((prev) => {
-      const next = prev.slice();
-      next[current] = updater(next[current]);
-      return next;
-    });
+    setState((prev) => updater(prev));
   }
 
   function handleStart() {
@@ -234,7 +253,16 @@ export default function CrosswordGame() {
           <h1 className="app-hero__title">
             Crosswords of the <span className="marker">world</span>
           </h1>
-          <p className="app-hero__subtitle">Five geopolitics boards. Pick one, hit Start, and start typing.</p>
+          <p className="app-hero__subtitle">A new mixed board every day — capitals, currencies, blocs and borders, all in one grid. Hit Start and start typing.</p>
+          <p className="app-hero__stat">
+            Puzzle #{number} · {dateLabel}
+            {" · "}
+            {isArchive ? (
+              <Link href="/crosswords">Today&apos;s puzzle</Link>
+            ) : (
+              <Link href="/crosswords/archive">Browse past puzzles</Link>
+            )}
+          </p>
         </div>
         <div className="crossword-stats">
           <div className="crossword-stat">
@@ -255,29 +283,12 @@ export default function CrosswordGame() {
           </div>
           <ShareButton
             path="/crosswords"
-            title={`Crosswords of the world — ${puzzle.title}`}
-            text={`I'm ${solvedCount}/${puzzle.words.length} words into the "${puzzle.title}" crossword on Globeing. Dare your friends to beat your time!`}
+            title={`Crosswords of the world #${number} — ${puzzle.title}`}
+            text={`I'm ${solvedCount}/${puzzle.words.length} words into today's "${puzzle.title}" crossword (#${number}) on Globeing. Dare your friends to beat your time!`}
             label="Dare your friends"
             className="share-button share-button--labeled crossword-share-btn"
           />
         </div>
-      </div>
-
-      <div className="crossword-tabs">
-        {puzzles.map((p, i) => (
-          <button
-            key={p.title}
-            type="button"
-            className={"crossword-tab" + (i === current ? " is-active" : "")}
-            onClick={() => {
-              setCurrent(i);
-              setToast(null); // don't let a celebration toast bleed into the next board
-            }}
-          >
-            <span className="crossword-tab__num">{i + 1}</span>
-            <span>{p.title}</span>
-          </button>
-        ))}
       </div>
 
       <div className="crossword-board-area">

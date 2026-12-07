@@ -54,3 +54,67 @@ export function defaultActiveWord(words) {
   const pool = downs.length ? downs : words;
   return pool.reduce((best, w) => (w.n < best.n ? w : best), pool[0]);
 }
+
+
+// Date-seeded "one board a day" selection — same idea as
+// lib/connectionsEngine.js and lib/dailyFact.js's getDayOfYear: the
+// crossword number only ever climbs, cycling through whatever boards
+// exist so new ones can be added later without breaking old numbering.
+const CROSSWORD_LAUNCH_DATE_UTC = Date.UTC(2026, 11, 7); // 2026-12-07
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+export function getCrosswordNumber(date = new Date()) {
+  const todayUtc = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+  const diff = Math.round((todayUtc - CROSSWORD_LAUNCH_DATE_UTC) / ONE_DAY_MS);
+  return Math.max(1, diff + 1);
+}
+
+export function getCrosswordForNumber(number, puzzles) {
+  const index = (((number - 1) % puzzles.length) + puzzles.length) % puzzles.length;
+  return puzzles[index];
+}
+
+export function getTodaysCrossword(puzzles, date = new Date()) {
+  const number = getCrosswordNumber(date);
+  return { number, puzzle: getCrosswordForNumber(number, puzzles) };
+}
+
+// Inverse of getCrosswordNumber: the calendar day a given puzzle number
+// shipped on (launch day + however many days after that it is). What the
+// archive uses to show "#12 — December 18, 2026" for an old puzzle.
+export function dateForCrosswordNumber(number) {
+  return new Date(CROSSWORD_LAUNCH_DATE_UTC + (number - 1) * ONE_DAY_MS);
+}
+
+// Every puzzle day from #1 through `throughNumber` (inclusive), oldest
+// first — what the /crosswords/archive page lists. Content still only
+// cycles through `puzzles.length` distinct boards, so high numbers repeat
+// earlier ones; the archive is honest about that (same board, new date).
+export function listCrosswordArchive(puzzles, throughNumber) {
+  const list = [];
+  for (let number = 1; number <= throughNumber; number += 1) {
+    list.push({ number, date: dateForCrosswordNumber(number), puzzle: getCrosswordForNumber(number, puzzles) });
+  }
+  return list;
+}
+
+const CROSSWORD_PROGRESS_PREFIX = "globeing-crossword-progress-";
+
+export function loadCrosswordProgress(number) {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(CROSSWORD_PROGRESS_PREFIX + number);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveCrosswordProgress(number, progress) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(CROSSWORD_PROGRESS_PREFIX + number, JSON.stringify(progress));
+  } catch {
+    // ignore storage errors
+  }
+}

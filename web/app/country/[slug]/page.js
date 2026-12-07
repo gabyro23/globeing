@@ -22,6 +22,7 @@ import {
 } from "../../../lib/countryPageData";
 import { INDEXED_COUNTRY_ISO3 } from "../../../lib/countryIndex";
 import { metricColor } from "../../../lib/palette";
+import { categoryColor } from "../../../lib/factCategoryColors";
 
 export const revalidate = 86400; // country stats change a few times a year at most
 export const dynamicParams = false; // only the slugs from generateStaticParams exist — everything else 404s
@@ -454,7 +455,14 @@ export default async function CountryPage({ params }) {
                     {facts.map((f) => (
                       <article className="fact-card" key={f.day}>
                         <div className="fact-card__header">
-                          <span className="fact-card__category">{f.category}</span>
+                          <span className="fact-card__category">
+                            <span
+                              className="fact-dot"
+                              style={{ background: categoryColor(f.category) }}
+                              aria-hidden="true"
+                            />
+                            {f.category}
+                          </span>
                         </div>
                         <p className="fact-card__text">{f.fact}</p>
                         <div className="fact-card__footer">

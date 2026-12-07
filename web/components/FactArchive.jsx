@@ -6,6 +6,7 @@ import { factDateLabel } from "../lib/dailyFact";
 import { flagForCountryName } from "../lib/randomFactFlags";
 import { factCountryMeta } from "../lib/randomFactMeta";
 import SearchIcon from "./SearchIcon";
+import { categoryColor } from "../lib/factCategoryColors";
 
 // Continents in a fixed, sensible order — only the ones actually present
 // in the archive get a chip (same "only show what's in the data" approach
@@ -117,6 +118,13 @@ export default function FactArchive({ archive }) {
             <div className="fact-archive__filter-row">
               <span className="fact-archive__filter-label">Category</span>
               <div className="fact-archive__filter-tabs">
+                <button
+                  type="button"
+                  className={"fact-archive__filter-tab" + (!category ? " is-active" : "")}
+                  onClick={() => setCategory(null)}
+                >
+                  All
+                </button>
                 {categories.map((c) => (
                   <button
                     key={c}
@@ -124,6 +132,7 @@ export default function FactArchive({ archive }) {
                     className={"fact-archive__filter-tab" + (category === c ? " is-active" : "")}
                     onClick={() => setCategory(category === c ? null : c)}
                   >
+                    <span className="fact-dot" style={{ background: categoryColor(c) }} aria-hidden="true" />
                     {titleCase(c)}
                   </button>
                 ))}
@@ -134,6 +143,13 @@ export default function FactArchive({ archive }) {
             <div className="fact-archive__filter-row">
               <span className="fact-archive__filter-label">Continent</span>
               <div className="fact-archive__filter-tabs">
+                <button
+                  type="button"
+                  className={"fact-archive__filter-tab" + (!continent ? " is-active" : "")}
+                  onClick={() => setContinent(null)}
+                >
+                  All
+                </button>
                 {continents.map((r) => (
                   <button
                     key={r}
@@ -159,12 +175,18 @@ export default function FactArchive({ archive }) {
               <article className="fact-card" key={f.day}>
                 <div className="fact-card__header">
                   <span className="fact-card__date">{factDateLabel(f.day)}</span>
-                  <span className="fact-card__category">{f.category}</span>
+                  <span className="fact-card__category">
+                    <span className="fact-dot" style={{ background: categoryColor(f.category) }} aria-hidden="true" />
+                    {f.category}
+                  </span>
                 </div>
                 <p className="fact-card__text">{f.fact}</p>
                 <div className="fact-card__footer">
                   <span className="fact-card__country">
-                    {flagForCountryName(f.country)} {f.country}
+                    <span className="fact-card__flag" aria-hidden="true">
+                      {flagForCountryName(f.country)}
+                    </span>
+                    {f.country}
                   </span>
                   <div className="fact-card__spacer" />
                   {f.meta.href ? (

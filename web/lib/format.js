@@ -114,3 +114,9 @@ export function formatRelativeTime(isoString) {
 
   return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
+
+// Full date for a daily puzzle's byline (e.g. "December 12, 2026"), used
+// by Crosswords and Geo Connections to show which day's puzzle this is.
+export function formatPuzzleDate(date = new Date()) {
+  return date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+}

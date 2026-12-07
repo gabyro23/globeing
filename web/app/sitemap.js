@@ -10,8 +10,15 @@ const ROUTES = [
   { path: "/rankings", changeFrequency: "weekly", priority: 0.8 },
   { path: "/random-facts", changeFrequency: "daily", priority: 0.7 },
   { path: "/war-timeline", changeFrequency: "monthly", priority: 0.7 },
-  { path: "/crosswords", changeFrequency: "monthly", priority: 0.6 },
+  { path: "/games", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/crosswords", changeFrequency: "daily", priority: 0.6 },
+  { path: "/crosswords/archive", changeFrequency: "daily", priority: 0.4 },
   { path: "/guess-the-country", changeFrequency: "monthly", priority: 0.6 },
+  { path: "/geo-connections", changeFrequency: "daily", priority: 0.6 },
+  { path: "/geo-connections/archive", changeFrequency: "daily", priority: 0.4 },
+  // Individual archived puzzle days (/crosswords/[number], /geo-connections/[number])
+  // are deliberately left out — there's a new one every day and the archive
+  // index pages above already link to all of them.
   { path: "/country", changeFrequency: "weekly", priority: 0.8 },
   { path: "/contact", changeFrequency: "yearly", priority: 0.3 },
   { path: "/data-sources", changeFrequency: "monthly", priority: 0.3 },
