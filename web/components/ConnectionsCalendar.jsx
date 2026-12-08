@@ -41,31 +41,31 @@ export default function ConnectionsCalendar() {
   }
 
   return (
-    <div className="connections-calendar">
-      <div className="connections-calendar__stats">
-        <div className="connections-calendar__stat">
-          <div className="connections-calendar__stat-label">Current streak</div>
-          <div className="connections-calendar__stat-value">🔥 {streak.streak}</div>
+    <div className="puzzle-calendar">
+      <div className="puzzle-calendar__stats">
+        <div className="puzzle-calendar__stat">
+          <div className="puzzle-calendar__stat-label">Current streak</div>
+          <div className="puzzle-calendar__stat-value">🔥 {streak.streak}</div>
         </div>
-        <div className="connections-calendar__stat">
-          <div className="connections-calendar__stat-label">Best streak</div>
-          <div className="connections-calendar__stat-value">{streak.maxStreak}</div>
+        <div className="puzzle-calendar__stat">
+          <div className="puzzle-calendar__stat-label">Best streak</div>
+          <div className="puzzle-calendar__stat-value">{streak.maxStreak}</div>
         </div>
       </div>
 
-      <div className="connections-calendar__nav">
+      <div className="puzzle-calendar__nav">
         <button
           type="button"
-          className="connections-calendar__nav-btn"
+          className="puzzle-calendar__nav-btn"
           onClick={goPrevMonth}
           aria-label="Previous month"
         >
           ←
         </button>
-        <div className="connections-calendar__month">{MONTH_FORMATTER.format(monthStart)}</div>
+        <div className="puzzle-calendar__month">{MONTH_FORMATTER.format(monthStart)}</div>
         <button
           type="button"
-          className="connections-calendar__nav-btn"
+          className="puzzle-calendar__nav-btn"
           onClick={goNextMonth}
           disabled={isCurrentMonth}
           aria-label="Next month"
@@ -74,23 +74,23 @@ export default function ConnectionsCalendar() {
         </button>
       </div>
 
-      <div className="connections-calendar__weekdays">
+      <div className="puzzle-calendar__weekdays">
         {WEEKDAY_LABELS.map((w, i) => (
-          <div key={i} className="connections-calendar__weekday">
+          <div key={i} className="puzzle-calendar__weekday">
             {w}
           </div>
         ))}
       </div>
 
-      <div className="connections-calendar__grid">
+      <div className="puzzle-calendar__grid">
         {cells.map((cell, i) => {
           if (!cell) {
-            return <div key={`blank-${i}`} className="connections-calendar__day connections-calendar__day--empty" />;
+            return <div key={`blank-${i}`} className="puzzle-calendar__day puzzle-calendar__day--empty" />;
           }
           const { day, number } = cell;
           if (number === null || number > todayNumber) {
             return (
-              <div key={day} className="connections-calendar__day connections-calendar__day--empty">
+              <div key={day} className="puzzle-calendar__day puzzle-calendar__day--empty">
                 <span>{day}</span>
               </div>
             );
@@ -101,8 +101,8 @@ export default function ConnectionsCalendar() {
             <Link
               key={day}
               href={`/geo-connections/${number}`}
-              className={`connections-calendar__day connections-calendar__day--${status}${
-                isToday ? " connections-calendar__day--today" : ""
+              className={`puzzle-calendar__day puzzle-calendar__day--${status}${
+                isToday ? " puzzle-calendar__day--today" : ""
               }`}
             >
               <span>{day}</span>
@@ -111,15 +111,15 @@ export default function ConnectionsCalendar() {
         })}
       </div>
 
-      <div className="connections-calendar__legend">
-        <span className="connections-calendar__legend-item">
-          <span className="connections-calendar__legend-dot connections-calendar__legend-dot--won" /> Won
+      <div className="puzzle-calendar__legend">
+        <span className="puzzle-calendar__legend-item">
+          <span className="puzzle-calendar__legend-dot puzzle-calendar__legend-dot--won" /> Won
         </span>
-        <span className="connections-calendar__legend-item">
-          <span className="connections-calendar__legend-dot connections-calendar__legend-dot--lost" /> Lost
+        <span className="puzzle-calendar__legend-item">
+          <span className="puzzle-calendar__legend-dot puzzle-calendar__legend-dot--lost" /> Lost
         </span>
-        <span className="connections-calendar__legend-item">
-          <span className="connections-calendar__legend-dot connections-calendar__legend-dot--unplayed" /> Not played
+        <span className="puzzle-calendar__legend-item">
+          <span className="puzzle-calendar__legend-dot puzzle-calendar__legend-dot--unplayed" /> Not played
           yet
         </span>
       </div>

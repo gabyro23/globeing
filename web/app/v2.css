@@ -614,10 +614,12 @@
   letter-spacing: 0.1em;
 }
 
-/* --- Crossword archive page (/crosswords/archive) — a plain list, since
-   crosswords don't have a streak. Geo Connections' archive is the
-   calendar below instead (.connections-calendar). Reuses .app-hero
-   as-is; only the page wrapper + list rows are new. */
+/* --- Puzzle archive page wrapper (/crosswords/archive,
+   /geo-connections/archive) — both now render .puzzle-calendar below
+   instead of a flat list. Reuses .app-hero as-is; only the page
+   wrapper is used from this block now (the .puzzle-archive__list /
+   __row rules beneath it are unused dead weight kept only because
+   removing them isn't this change's job — nothing still renders them). */
 .puzzle-archive {
   padding: 28px clamp(16px, 4vw, 40px) 56px;
 }
@@ -673,18 +675,18 @@
    A month grid instead of a flat list: each playable day links to
    /geo-connections/<number> and is colored by whether it was won,
    lost, or never played, with the current/best streak above it. */
-.connections-calendar {
+.puzzle-calendar {
   max-width: 480px;
   margin: 0 auto;
 }
 
-.connections-calendar__stats {
+.puzzle-calendar__stats {
   display: flex;
   gap: 16px;
   margin-bottom: 28px;
 }
 
-.connections-calendar__stat {
+.puzzle-calendar__stat {
   flex: 1;
   background: var(--surface);
   border-radius: 16px;
@@ -692,7 +694,7 @@
   text-align: center;
 }
 
-.connections-calendar__stat-label {
+.puzzle-calendar__stat-label {
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -700,20 +702,20 @@
   color: var(--muted);
 }
 
-.connections-calendar__stat-value {
+.puzzle-calendar__stat-value {
   font-size: 28px;
   font-weight: 800;
   margin-top: 4px;
 }
 
-.connections-calendar__nav {
+.puzzle-calendar__nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 14px;
 }
 
-.connections-calendar__nav-btn {
+.puzzle-calendar__nav-btn {
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -724,24 +726,24 @@
   cursor: pointer;
 }
 
-.connections-calendar__nav-btn:disabled {
+.puzzle-calendar__nav-btn:disabled {
   opacity: 0.35;
   cursor: default;
 }
 
-.connections-calendar__month {
+.puzzle-calendar__month {
   font-size: 18px;
   font-weight: 800;
 }
 
-.connections-calendar__weekdays,
-.connections-calendar__grid {
+.puzzle-calendar__weekdays,
+.puzzle-calendar__grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 6px;
 }
 
-.connections-calendar__weekday {
+.puzzle-calendar__weekday {
   text-align: center;
   font-size: 12px;
   font-weight: 700;
@@ -749,7 +751,7 @@
   padding-bottom: 4px;
 }
 
-.connections-calendar__day {
+.puzzle-calendar__day {
   aspect-ratio: 1;
   display: flex;
   align-items: center;
@@ -763,36 +765,37 @@
   border: 2px solid transparent;
 }
 
-a.connections-calendar__day:hover {
+a.puzzle-calendar__day:hover {
   box-shadow: inset 0 0 0 2px var(--ultramar);
 }
 
-.connections-calendar__day--empty {
+.puzzle-calendar__day--empty {
   background: transparent;
   color: var(--muted);
   opacity: 0.4;
 }
 
-.connections-calendar__day--unplayed {
+.puzzle-calendar__day--unplayed {
   background: var(--surface);
   box-shadow: inset 0 0 0 1.5px var(--border);
 }
 
-.connections-calendar__day--won {
+.puzzle-calendar__day--won,
+.puzzle-calendar__day--completed {
   background: var(--lima);
   color: var(--space-indigo);
 }
 
-.connections-calendar__day--lost {
+.puzzle-calendar__day--lost {
   background: var(--danger);
   color: var(--floral);
 }
 
-.connections-calendar__day--today {
+.puzzle-calendar__day--today {
   border-color: var(--ultramar);
 }
 
-.connections-calendar__legend {
+.puzzle-calendar__legend {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
@@ -801,27 +804,28 @@ a.connections-calendar__day:hover {
   color: var(--muted);
 }
 
-.connections-calendar__legend-item {
+.puzzle-calendar__legend-item {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-.connections-calendar__legend-dot {
+.puzzle-calendar__legend-dot {
   width: 10px;
   height: 10px;
   border-radius: 50%;
 }
 
-.connections-calendar__legend-dot--won {
+.puzzle-calendar__legend-dot--won,
+.puzzle-calendar__legend-dot--completed {
   background: var(--lima);
 }
 
-.connections-calendar__legend-dot--lost {
+.puzzle-calendar__legend-dot--lost {
   background: var(--danger);
 }
 
-.connections-calendar__legend-dot--unplayed {
+.puzzle-calendar__legend-dot--unplayed {
   background: var(--surface);
   box-shadow: inset 0 0 0 1.5px var(--border);
 }
@@ -2627,6 +2631,74 @@ path.country.is-selected {
 .crossword-hero__copy .app-hero__title,
 .guess-country-hero__copy .app-hero__title {
   max-width: 640px;
+}
+
+/* Streak badge — pairs the current streak with the archive link in one
+   playful pill, instead of splitting them between a plain stat tile and
+   a text link. Shared by Crosswords and Geo Connections. */
+.streak-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--lima) 0%, var(--aqua) 100%);
+  color: var(--space-indigo);
+  box-shadow: 0 6px 18px rgba(32, 36, 58, 0.18);
+}
+
+.streak-badge__flame {
+  font-size: 20px;
+  line-height: 1;
+  display: inline-block;
+  animation: streak-badge-bounce 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .streak-badge__flame {
+    animation: none;
+  }
+}
+
+@keyframes streak-badge-bounce {
+  0%,
+  100% {
+    transform: scale(1) rotate(-6deg);
+  }
+  50% {
+    transform: scale(1.18) rotate(6deg);
+  }
+}
+
+.streak-badge__count {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+
+.streak-badge__label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.75;
+}
+
+.streak-badge__link {
+  margin-left: 4px;
+  padding-left: 14px;
+  border-left: 2px solid rgba(32, 36, 58, 0.25);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--space-indigo);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.streak-badge__link:hover {
+  opacity: 0.7;
 }
 
 .crossword-stat,

@@ -69,6 +69,16 @@ export function getCrosswordNumber(date = new Date()) {
   return Math.max(1, diff + 1);
 }
 
+// Like getCrosswordNumber, but returns null for a date before launch
+// instead of clamping to #1 — the streak calendar needs to tell "before
+// launch, nothing to show" apart from "day #1" when it renders a whole
+// month.
+export function getCrosswordNumberForDate(date) {
+  const dayUtc = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+  if (dayUtc < CROSSWORD_LAUNCH_DATE_UTC) return null;
+  return Math.round((dayUtc - CROSSWORD_LAUNCH_DATE_UTC) / ONE_DAY_MS) + 1;
+}
+
 export function getCrosswordForNumber(number, puzzles) {
   const index = (((number - 1) % puzzles.length) + puzzles.length) % puzzles.length;
   return puzzles[index];
@@ -117,4 +127,63 @@ export function saveCrosswordProgress(number, progress) {
   } catch {
     // ignore storage errors
   }
+}
+
+const CROSSWORD_STREAK_KEY = "globeing-crossword-streak";
+
+// Crosswords have no win/loss (no mistake limit ends the game — you can
+// always keep going), but they do have a score, and "every cell filled
+// in correctly" is an unambiguous per-day signal, so a streak still
+// works the same way as Connections': a day counts once the whole
+// board is solved, however it got there (hints, checks, retries).
+export function loadCrosswordStreak() {
+  if (typeof window === "undefined") return { streak: 0, lastCompletedNumber: null, maxStreak: 0, bestScore: 0 };
+  try {
+    const raw = window.localStorage.getItem(CROSSWORD_STREAK_KEY);
+    if (!raw) return { streak: 0, lastCompletedNumber: null, maxStreak: 0, bestScore: 0 };
+    const parsed = JSON.parse(raw);
+    return {
+      streak: parsed.streak || 0,
+      lastCompletedNumber: parsed.lastCompletedNumber ?? null,
+      maxStreak: parsed.maxStreak || 0,
+      bestScore: parsed.bestScore || 0,
+    };
+  } catch {
+    return { streak: 0, lastCompletedNumber: null, maxStreak: 0, bestScore: 0 };
+  }
+}
+
+// Called once, the moment a day's board goes from "not fully solved" to
+// every cell correct. Safe to call again for the same number (e.g. a
+// re-render, or revisiting an already-completed day) — it only ever
+// advances the streak the first time that day is completed.
+export function recordCrosswordResult(number, score) {
+  if (typeof window === "undefined") return { streak: 0, lastCompletedNumber: null, maxStreak: 0, bestScore: 0 };
+  const prev = loadCrosswordStreak();
+  if (prev.lastCompletedNumber === number) {
+    return { ...prev, bestScore: Math.max(prev.bestScore || 0, score) };
+  }
+  const continues = prev.lastCompletedNumber === number - 1 || prev.lastCompletedNumber === null;
+  const streak = continues ? prev.streak + 1 : 1;
+  const next = {
+    streak,
+    lastCompletedNumber: number,
+    maxStreak: Math.max(prev.maxStreak || 0, streak),
+    bestScore: Math.max(prev.bestScore || 0, score),
+  };
+  try {
+    window.localStorage.setItem(CROSSWORD_STREAK_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage errors (private mode, quota, etc.)
+  }
+  return next;
+}
+
+// "completed" / "unplayed" for one day — what the streak calendar
+// colors each cell by. No "lost" status here, since a crossword never
+// ends the game on you.
+export function getCrosswordStatus(number) {
+  const saved = loadCrosswordProgress(number);
+  if (!saved || !saved.completed) return "unplayed";
+  return "completed";
 }

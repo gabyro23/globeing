@@ -14,8 +14,11 @@ import {
   dateForCrosswordNumber,
   loadCrosswordProgress,
   saveCrosswordProgress,
+  loadCrosswordStreak,
+  recordCrosswordResult,
 } from "../lib/crosswordEngine";
 import ShareButton from "./ShareButton";
+import StreakBadge from "./StreakBadge";
 import { formatPuzzleDate } from "../lib/format";
 
 const LETTER_PATTERN = /[^A-ZÑÁÉÍÓÚ]/g;
@@ -45,6 +48,7 @@ function initialPuzzleState(puzzle, number) {
     seconds: (saved && saved.seconds) || 0,
     started: (saved && saved.started) || false,
     score: saved && typeof saved.score === "number" ? saved.score : CROSSWORD_START_SCORE,
+    completed: (saved && saved.completed) || false,
   };
 }
 
@@ -73,6 +77,7 @@ export default function CrosswordGame({ number: numberProp } = {}) {
   );
   const puzzle = useMemo(() => ({ ...rawPuzzle, grid: buildCrosswordGrid(rawPuzzle.words) }), [rawPuzzle]);
   const [state, setState] = useState(() => initialPuzzleState(puzzle, number));
+  const [streak, setStreak] = useState(() => loadCrosswordStreak());
   const [toast, setToast] = useState(null); // { id, text }
   const cellRefs = useRef({});
   const activeWord = activeWordFor(puzzle.grid, puzzle.words, state.active);
@@ -196,6 +201,14 @@ export default function CrosswordGame({ number: numberProp } = {}) {
     if (ch) {
       const justSolved = puzzle.words.find((w) => !beforeSolved.has(w) && isWordSolved(w, letters));
       if (justSolved) celebrate(justSolved, letters);
+
+      const wasComplete = puzzle.words.every((w) => beforeSolved.has(w));
+      const nowComplete = puzzle.words.every((w) => isWordSolved(w, letters));
+      if (!wasComplete && nowComplete) {
+        updateCurrent((s) => ({ ...s, completed: true }));
+        if (!isArchive) setStreak(recordCrosswordResult(number, state.score));
+      }
+
       step(false);
     }
   }
@@ -227,6 +240,7 @@ export default function CrosswordGame({ number: numberProp } = {}) {
       seconds: 0,
       started: false,
       score: CROSSWORD_START_SCORE,
+      completed: false,
       active: { r: first.row, c: first.col, dir: first.dir },
     }));
   }
@@ -254,15 +268,13 @@ export default function CrosswordGame({ number: numberProp } = {}) {
             Crosswords of the <span className="marker">world</span>
           </h1>
           <p className="app-hero__subtitle">A new mixed board every day — capitals, currencies, blocs and borders, all in one grid. Hit Start and start typing.</p>
-          <p className="app-hero__stat">
-            Puzzle #{number} · {dateLabel}
-            {" · "}
-            {isArchive ? (
-              <Link href="/crosswords">Today&apos;s puzzle</Link>
-            ) : (
-              <Link href="/crosswords/archive">Browse past puzzles</Link>
-            )}
-          </p>
+          <p className="app-hero__stat">Puzzle #{number} · {dateLabel}</p>
+          <StreakBadge
+            count={streak.streak}
+            isArchive={isArchive}
+            archiveHref="/crosswords/archive"
+            todayHref="/crosswords"
+          />
         </div>
         <div className="crossword-stats">
           <div className="crossword-stat">

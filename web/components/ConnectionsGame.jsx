@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import ShareButton from "./ShareButton";
+import StreakBadge from "./StreakBadge";
 import { slugForIso3, isCountryIndexed } from "../lib/countryIndex";
 import { countryInfo } from "../lib/connectionsEngine";
 import { formatPuzzleDate } from "../lib/format";
@@ -236,15 +237,13 @@ export default function ConnectionsGame({ number: numberProp } = {}) {
             Find four groups of four. Easy as 🟨, tricky as 🟪 — and watch for countries that fit more than one
             group.
           </p>
-          <p className="app-hero__stat">
-            Puzzle #{number} · {dateLabel}
-            {" · "}
-            {isArchive ? (
-              <Link href="/geo-connections">Today&apos;s puzzle</Link>
-            ) : (
-              <Link href="/geo-connections/archive">Browse past puzzles</Link>
-            )}
-          </p>
+          <p className="app-hero__stat">Puzzle #{number} · {dateLabel}</p>
+          <StreakBadge
+            count={streak.streak}
+            isArchive={isArchive}
+            archiveHref="/geo-connections/archive"
+            todayHref="/geo-connections"
+          />
         </div>
         <div className="crossword-stats">
           <div className="crossword-stat">
@@ -254,10 +253,6 @@ export default function ConnectionsGame({ number: numberProp } = {}) {
           <div className="crossword-stat">
             <div className="crossword-stat__label">Mistakes left</div>
             <div className="crossword-stat__value">{state.mistakesLeft}</div>
-          </div>
-          <div className="crossword-stat">
-            <div className="crossword-stat__label">Streak</div>
-            <div className="crossword-stat__value">{streak.streak}</div>
           </div>
           <ShareButton
             path="/geo-connections"
